@@ -85,7 +85,7 @@ jobs:
                   assert json.loads((root / 'info.json').read_text())['version'] == os.environ['VERSION']
                   assert len(list((root / 'audio').rglob('*.mp3'))) == 91
                   assert len(list((root / 'image/xxtp/portraits').glob('*.png'))) == 12
-                  archive = pathlib.Path(f"output/下限突破-{os.environ['VERSION']}.zip")
+                  archive = pathlib.Path(f"output/xxtp-{os.environ['VERSION']}.zip")
                   with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
                       for file in sorted(root.rglob('*')):
                           if file.is_file():
@@ -107,7 +107,7 @@ jobs:
                   if gh release view "v$VERSION" >/dev/null 2>&1; then
                     echo "v$VERSION already published; keeping existing release."
                   else
-                    gh release create "v$VERSION" "output/下限突破-$VERSION.zip" \
+                    gh release create "v$VERSION" "output/xxtp-$VERSION.zip" \
                       --target "$GITHUB_SHA" \
                       --title "下限突破 $VERSION · elevenlabs.io" \
                       --notes-file output-notes.md
