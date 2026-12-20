@@ -34,35 +34,21 @@ const skills = await literal("src/skills.ts", "skillDescriptions");
 const voices = await literal("src/audio.ts", "lines");
 const content = JSON.parse(await readFile("site/content.json", "utf8"));
 const info = JSON.parse(await readFile("info.json", "utf8"));
-const originalRules = await readFile("assets/下限突破-规则集版.md", "utf8");
-const balancePatch = await readFile("assets/下限突破-试玩平衡补丁-夏侯惇与小乔.md", "utf8");
-const yaowuPatch = await readFile("assets/下限突破-试玩修复补丁-华雄耀武结算.md", "utf8");
-const luanwuPatch = await readFile("assets/下限突破-试玩修正补丁-李傕郭汜AI与乱武次数.md", "utf8");
+// 当前规则已整合试玩修订；历史原稿与补丁仅用于追溯，不在构建时重复叠加。
+const rules = await readFile("assets/下限突破-规则集版-v2.md", "utf8");
 function between(text, start, end) {
 	const from = text.indexOf(start);
 	const to = text.indexOf(end, from + start.length);
 	if (from < 0 || to < 0) throw new Error(`规则稿缺少预期章节：${start}`);
 	return text.slice(from + start.length, to).trim();
 }
-const ruleSections = [...originalRules.matchAll(/^### \d+\. (.+)\n([\s\S]*?)(?=^#{2,3} |(?![\s\S]))/gm)];
+const ruleSections = [...rules.matchAll(/^### \d+\. (.+)\n([\s\S]*?)(?=^#{2,3} |(?![\s\S]))/gm)];
 if (ruleSections.length !== characters.length) throw new Error("规则稿武将章节数与源码不符。");
-const overview = between(originalRules, "## 设计思路", "## 魏");
+const overview = between(rules, "## 设计思路", "## 魏");
 for (const [index, character] of characters.entries()) {
 	const [heading, section] = [ruleSections[index][1], ruleSections[index][2]];
 	if (!heading.includes(character.name)) throw new Error(`规则稿武将顺序不符：${character.name}`);
-	let full = section.trim();
-	if (character.id === "xxtp_xiahoudun") {
-		const old = "若该伤害值大于1，或其当前手牌数大于你当前手牌数";
-		if (!full.includes(old)) throw new Error("清俭旧稿条件发生变化，请复核补丁。");
-		full = full.replace(old, "若该伤害值大于1");
-	}
-	if (character.id === "xxtp_xiaoqiao") full = between(balancePatch, "### 2.3 规则集", "### 2.4 状态及 UI 设计");
-	if (character.id === "xxtp_huaxiong") {
-		full = full.replace("以该次伤害结算后触发〖耀武〗时的当前体力值为准", "以原伤害的正常伤害后技能及子结算完成后的最新体力值为准");
-		full += `\n\n${between(yaowuPatch, "### 2.1 耀武的完整结算时序", "## 3. 开发排查与修复要求")}`;
-	}
-	if (character.id === "xxtp_lijue_guosi") full += `\n\n${between(luanwuPatch, "### 4.1 已确认的设计规则", "### 4.2 实现排查与修复要求")}`;
-	content.characters[character.id].fullRules = full;
+	content.characters[character.id].fullRules = section.trim();
 }
 for (const character of characters) {
 	if (!content.characters[character.id] || character.skills.some(id => !skills[id])) throw new Error(`缺少 ${character.id} 的网站资料`);

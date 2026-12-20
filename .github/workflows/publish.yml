@@ -42,7 +42,7 @@ jobs:
                     previous = JSON.parse(execFileSync('git', ['show', `${before}:package.json`], { encoding: 'utf8' })).version;
                     files = execFileSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', '-z', before, 'HEAD'], { encoding: 'utf8' }).split('\0');
                   }
-                  const site = !files || files.some(file => /^(site\/|scripts\/(build-site|prepare-ci)\.mjs$|src\/(characters|skills|audio)\.ts$|audio\/|assets\/下限突破-(规则集版|试玩.+)\.md$|assets\/下限突破-美术素材-v2\/(portraits|cover)\/|assets\/下限突破-完整配音\/LICENSE-NOTICE\.md$|info\.json$|LICENSE$|package\.json$|pnpm-lock\.yaml$|\.github\/workflows\/publish\.yml$)/.test(file));
+                  const site = !files || files.some(file => /^(site\/|scripts\/(build-site|prepare-ci)\.mjs$|src\/(characters|skills|audio)\.ts$|audio\/|assets\/下限突破-规则集版-v2\.md$|assets\/下限突破-美术素材-v2\/(portraits|cover)\/|assets\/下限突破-完整配音\/LICENSE-NOTICE\.md$|info\.json$|LICENSE$|package\.json$|pnpm-lock\.yaml$|\.github\/workflows\/publish\.yml$)/.test(file));
                   appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\nrelease=${previous !== pkg.version}\nsite=${site}\n`);
                   JS
 

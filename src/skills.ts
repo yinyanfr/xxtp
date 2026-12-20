@@ -6,7 +6,7 @@ import { runtimeSkills } from "./runtime";
 import { installSkillAI } from "./ai";
 import { audioTranslate, voiceSkills } from "./audio";
 
-// 展示与结算以试玩增量补丁优先，其余采用原卡面/规则集；不改写设计原稿。
+// 当前展示与结算依据 assets/ 中的卡面版 v2 / 规则集版 v2；原稿和试玩补丁保留用于追溯。
 const skillDescriptions = {
 	xxtp_xunxun: {
 		name: "恂恂",
