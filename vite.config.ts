@@ -3,6 +3,10 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 import info from "./info.json";
 
 export default defineConfig(({ mode }) => ({
+	// 发布 CI 只转译扩展，不解析本体的类型配置；运行时仍由本体提供 noname。
+	esbuild: {
+		tsconfigRaw: { compilerOptions: { target: "ESNext", useDefineForClassFields: true } },
+	},
 	define: {
 		"process.env.NODE_ENV": JSON.stringify(mode),
 	},

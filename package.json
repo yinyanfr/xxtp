@@ -1,18 +1,25 @@
 {
 	"name": "@noname-extension/xxtp",
-	"version": "0.2.1",
+	"version": "0.3.0",
 	"private": true,
 	"license": "GPL-3.0-only",
 	"type": "module",
 	"scripts": {
 		"build": "vite build",
 		"build:watch": "vite build --watch --mode development",
-		"lint": "eslint src vite.config.ts"
+		"site:build": "node scripts/build-site.mjs",
+		"release:notes": "node scripts/release-notes.mjs",
+		"lint": "eslint --config ./eslint.config.js src site scripts vite.config.ts eslint.config.js"
 	},
 	"dependencies": {
 		"noname": "workspace:*"
 	},
 	"devDependencies": {
+		"@eslint/js": "^9.39.2",
+		"eslint": "^9.39.2",
+		"globals": "^17.3.0",
+		"typescript": "^5.9.3",
+		"typescript-eslint": "^8.55.0",
 		"vite": "^7.3.1",
 		"vite-plugin-static-copy": "^3.2.0"
 	}

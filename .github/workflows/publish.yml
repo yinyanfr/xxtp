@@ -1,0 +1,151 @@
+name: Release extension and publish website
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    changes:
+        runs-on: ubuntu-latest
+        outputs:
+            release: ${{ steps.detect.outputs.release }}
+            site: ${{ steps.detect.outputs.site }}
+            version: ${{ steps.detect.outputs.version }}
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - id: detect
+              name: Detect version and website changes
+              env:
+                  BEFORE: ${{ github.event.before }}
+                  EVENT: ${{ github.event_name }}
+              shell: bash
+              run: |
+                  node --input-type=module <<'JS'
+                  import { readFileSync, appendFileSync } from 'node:fs';
+                  import { execFileSync } from 'node:child_process';
+                  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+                  const info = JSON.parse(readFileSync('info.json', 'utf8'));
+                  if (pkg.version !== info.version || !/^\d+\.\d+\.\d+$/.test(pkg.version)) throw new Error('版本号不一致或不是正式版本');
+                  const before = process.env.BEFORE;
+                  let previous;
+                  let files;
+                  if (process.env.EVENT === 'workflow_dispatch' || !before || /^0+$/.test(before)) {
+                    files = null;
+                  } else {
+                    // 推送范围以 before 为准，支持一次推送多个提交；异常时失败，不静默漏发布。
+                    previous = JSON.parse(execFileSync('git', ['show', `${before}:package.json`], { encoding: 'utf8' })).version;
+                    files = execFileSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', '-z', before, 'HEAD'], { encoding: 'utf8' }).split('\0');
+                  }
+                  const site = !files || files.some(file => /^(site\/|scripts\/(build-site|prepare-ci)\.mjs$|src\/(characters|skills|audio)\.ts$|audio\/|assets\/下限突破-(规则集版|试玩.+)\.md$|assets\/下限突破-美术素材-v2\/(portraits|cover)\/|assets\/下限突破-完整配音\/LICENSE-NOTICE\.md$|info\.json$|LICENSE$|package\.json$|pnpm-lock\.yaml$|\.github\/workflows\/publish\.yml$)/.test(file));
+                  appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\nrelease=${previous !== pkg.version}\nsite=${site}\n`);
+                  JS
+
+    release:
+        needs: changes
+        if: needs.changes.outputs.release == 'true'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        concurrency:
+            group: release-${{ needs.changes.outputs.version }}
+            cancel-in-progress: false
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 10.34.10
+            - name: Install locked build tools without the host workspace
+              run: |
+                  node scripts/prepare-ci.mjs
+                  pnpm install --frozen-lockfile --ignore-scripts
+            - run: pnpm lint
+            - name: Extract release notes and build installable extension
+              run: |
+                  node scripts/release-notes.mjs output-notes.md
+                  pnpm build --outDir output/extension
+            - name: Package ZIP with extension files at archive root
+              env:
+                  VERSION: ${{ needs.changes.outputs.version }}
+              run: |
+                  python3 <<'PY'
+                  import os, pathlib, zipfile, json
+                  root = pathlib.Path('output/extension')
+                  required = ['extension.js', 'info.json', 'LICENSE', 'AUDIO-LICENSE-NOTICE.md', 'CHANGELOG.md']
+                  for name in required:
+                      assert (root / name).is_file(), name
+                  assert json.loads((root / 'info.json').read_text())['version'] == os.environ['VERSION']
+                  assert len(list((root / 'audio').rglob('*.mp3'))) == 91
+                  assert len(list((root / 'image/xxtp/portraits').glob('*.png'))) == 12
+                  archive = pathlib.Path(f"output/下限突破-{os.environ['VERSION']}.zip")
+                  with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
+                      for file in sorted(root.rglob('*')):
+                          if file.is_file():
+                              z.write(file, file.relative_to(root))
+                  with zipfile.ZipFile(archive) as z:
+                      assert z.testzip() is None
+                      assert 'extension.js' in z.namelist()
+                  print(archive)
+                  PY
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: extension-${{ needs.changes.outputs.version }}
+                  path: output/*.zip
+            - name: Publish GitHub release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ needs.changes.outputs.version }}
+              run: |
+                  if gh release view "v$VERSION" >/dev/null 2>&1; then
+                    echo "v$VERSION already published; keeping existing release."
+                  else
+                    gh release create "v$VERSION" "output/下限突破-$VERSION.zip" \
+                      --target "$GITHUB_SHA" \
+                      --title "下限突破 $VERSION · elevenlabs.io" \
+                      --notes-file output-notes.md
+                  fi
+
+    site-build:
+        needs: changes
+        if: needs.changes.outputs.site == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 10.34.10
+            - run: |
+                  node scripts/prepare-ci.mjs
+                  pnpm install --frozen-lockfile --ignore-scripts
+                  pnpm lint
+                  pnpm site:build
+            - uses: actions/upload-pages-artifact@v3
+              with:
+                  path: dist/site
+
+    site-deploy:
+        needs: site-build
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        concurrency:
+            group: github-pages
+            cancel-in-progress: false
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - uses: actions/deploy-pages@v4
+              id: deployment
