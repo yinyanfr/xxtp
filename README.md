@@ -53,7 +53,7 @@ corepack pnpm@10 -C ../../.. dev
 
 - `site/`：页面、样式、交互，以及合并补丁后的结算细则／FAQ（`content.json`）。
 - `scripts/build-site.mjs`：用 TypeScript AST 读取 `src/characters.ts` 的武将信息、`src/skills.ts` 的卡面描述与 `src/audio.ts` 的语音字幕，不加载引擎；直接从当前规则集 v2 提取完整章节，不再在构建时拼接历史补丁。缺少卡面、规则章节、细则、立绘或音频会使构建失败。
-- 立绘与封面沿用 `assets/下限突破-美术素材-v2/`，音频沿用 `audio/`；不生成新素材。更新技能机制时，也应同步核对网站细则和 FAQ。
+- 立绘与封面沿用 `assets/下限突破-美术素材-v2/`；正式音频位于 `audio/`，由 `assets/下限突破-完整配音/audio/` 原始交付统一增益 +1.0 dB（对齐本体技能与阵亡语音加权平均约 -17.58 LUFS）后以 MP3 VBR q0 编码，原始交付不变。网站和扩展构建均使用 `audio/`。不生成新素材；更新技能机制时，也应同步核对网站细则和 FAQ。
 
 ## 自动发布
 
