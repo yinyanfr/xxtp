@@ -1,0 +1,206 @@
+import { _status, game, get, lib, ui } from "noname";
+import { ambushes, clearAmbushes, recoveries } from "./runtime";
+import * as xai from "./ai";
+import { playVoice } from "./audio";
+
+const shaConversion = {
+	enable: ["chooseToUse", "chooseToRespond"],
+	position: "hes",
+	filterCard: true,
+	viewAs: { name: "sha" },
+	viewAsFilter: player => player.countCards("hes") > 0,
+};
+
+export const shuSkills: Record<string, any> = {
+	xxtp_yijue: {
+		...shaConversion,
+		mod: {
+			targetInRange(card) {
+				if (card.name === "sha") {
+					return true;
+				}
+			},
+			cardUsable(card) {
+				if (card.name === "sha") {
+					return Infinity;
+				}
+			},
+		},
+	},
+	xxtp_danxin: {
+		trigger: { player: "phaseUseEnd" },
+		forced: true,
+		juexingji: true,
+		filter(event, player) {
+			return !player.awakenedSkills.includes("xxtp_danxin") && player.getHistory("useCard", evt => evt.getParent("phaseUse") === event && evt.card.name === "sha" && get.color(evt.card) === "black").length >= 2;
+		},
+		async content(event, trigger, player) {
+			player.awakenSkill("xxtp_danxin");
+			await player.gainMaxHp(1);
+			const result = await player.chooseControl({ controls: ["回复体力", "摸两张牌"], prompt: "丹心：回复1点体力或摸两张牌", ai: () => (player.isDamaged() && (player.hp <= 2 || -xai.loseHpValue(player, player) > xai.drawValue(player, player, 2)) ? 0 : 1) }).forResult();
+			if (result.index === 0) {
+				await player.recover(1);
+			} else {
+				await player.draw(2);
+			}
+			await player.changeSkills(["xxtp_mashu", "xxtp_wusheng"], ["xxtp_yijue"]);
+			playVoice(player, "guanyu", "danxin_awaken", event);
+		},
+	},
+	xxtp_mashu: {
+		locked: true,
+		mod: { globalFrom: (from, to, distance) => distance - 1 },
+	},
+	xxtp_wusheng: {
+		...shaConversion,
+		filterCard: (card, player) => get.color(card, player) === "red",
+		viewAsFilter: player => player.hasCard(card => get.color(card, player) === "red", "hes"),
+		mod: {
+			targetInRange(card, player) {
+				if (card.name === "sha" && get.suit(card, player) === "diamond") {
+					return true;
+				}
+			},
+		},
+	},
+	xxtp_paoxiao: {
+		locked: true,
+		mod: {
+			cardUsable(card, player) {
+				if (card.name === "sha" || (card.name === "jiu" && !player.hasSkill("jiu"))) {
+					return Infinity;
+				}
+			},
+			cardname(card, player) {
+				if (player.hasSkill("jiu") && get.position(card) === "h") {
+					return "sha";
+				}
+			},
+			cardnature(card, player) {
+				if (player.hasSkill("jiu") && get.position(card) === "h") {
+					return false;
+				}
+			},
+		},
+		trigger: { player: ["shaMiss", "eventNeutralized"] },
+		filter: event => event.card?.name === "sha",
+		forced: true,
+		popup: false,
+		async content(event, trigger, player) {
+			trigger.getParent("useCard").xxtp_missed = true;
+		},
+		group: "xxtp_paoxiao_drink",
+	},
+	xxtp_paoxiao_drink: {
+		trigger: { player: "useCardAfter" },
+		forced: true,
+		filter: (event, player) => event.card.name === "sha" && event.xxtp_missed && !player.hasSkill("jiu"),
+		async content(event, trigger, player) {
+			await player.useCard({ card: { name: "jiu", isCard: true }, targets: [player], addCount: false });
+		},
+	},
+	xxtp_shijiu: {
+		enable: "phaseUse",
+		usable: 1,
+		filter: (event, player) => event.type === "phase" && player.hasCard(card => get.type2(card, player) === "trick", "hs"),
+		position: "hs",
+		filterCard: (card, player) => get.type2(card, player) === "trick",
+		viewAs: { name: "jiu" },
+	},
+	xxtp_qianxi: {
+		trigger: { player: "phaseUseBegin" },
+		check: () => true,
+		async content(event, trigger, player) {
+			await player.draw(1);
+			for (let i = 0; i < 2 && player.countCards("h") && player.isIn(); i++) {
+				const result = await player
+					.chooseCardTarget({
+						prompt: `潜袭：放置第${i + 1}张潜袭牌（可取消）`,
+						position: "h",
+						selectCard: 1,
+						filterCard: true,
+						filterTarget: (card, owner, target) => owner !== target && !ambushes.has(target),
+						ai1: card => Math.max(-1, ...game.filterPlayer(target => target !== player && !ambushes.has(target)).map(target => xai.ambushTarget(player, target))) * 3 - xai.cardCost(card, player),
+						ai2: target => xai.ambushTarget(player, target),
+					})
+					.forResult();
+				if (!result.bool) {
+					break;
+				}
+				const target = result.targets[0];
+				const card = result.cards[0];
+				const color = get.color(card, false);
+				await player.lose({ cards: [card], position: ui.special, toStorage: true, visible: false });
+				// 失牌触发结算后再次检查目标，不能把标记留在死亡角色身上。
+				if (!player.isIn() || !target.isIn() || !player.hasSkill("xxtp_qianxi") || ambushes.has(target)) {
+					await game.cardsDiscard([card]);
+					continue;
+				}
+				const entry = { owner: player, card };
+				ambushes.set(target, entry);
+				xai.rememberAmbush(entry, color || "");
+				target.markSkill("xxtp_qianxi_mark");
+				playVoice(player, "madai", "qianxi_set", event);
+			}
+		},
+		onremove: clearAmbushes,
+		group: ["xxtp_qianxi_intercept", "xxtp_qianxi_heal"],
+	},
+	xxtp_qianxi_intercept: {
+		trigger: { global: ["useCard", "respond"] },
+		check: (event, player) => xai.ambushCheck(event, player),
+		filter(event, player) {
+			return ambushes.get(event.player)?.owner === player && event.player !== _status.currentPhase && ["red", "black"].includes(get.color(event.card, event.player) || "");
+		},
+		async content(event, trigger, player) {
+			const target = trigger.player;
+			const entry = ambushes.get(target);
+			if (!entry || entry.owner !== player) {
+				return;
+			}
+			ambushes.delete(target);
+			target.unmarkSkill("xxtp_qianxi_mark");
+			await player.showCards([entry.card], "潜袭");
+			const color = get.color(trigger.card, target);
+			const same = get.color(entry.card, false) === color;
+			playVoice(player, "madai", same ? "qianxi_match" : "qianxi_mismatch", event);
+			await game.cardsDiscard([entry.card]);
+			if (same) {
+				target.addTempSkill("xxtp_qianxi_block", "phaseAfter");
+				target.markAuto("xxtp_qianxi_block", [color]);
+				if (trigger.name === "useCard") {
+					trigger.all_excluded = true;
+					trigger.excluded.addArray(trigger.targets);
+					// 使用型响应（闪、无懈）同样须让上层询问收到失败结果。
+					if (trigger.getParent().result) {
+						trigger.getParent().result.bool = false;
+					}
+				} else {
+					if (trigger.getParent().result) {
+						trigger.getParent().result.bool = false;
+					}
+					trigger.result = { bool: false };
+					trigger.cancel();
+				}
+			} else if (trigger.cards?.length) {
+				recoveries.push({ owner: player, use: trigger, cards: trigger.cards.slice() });
+			}
+		},
+	},
+	xxtp_qianxi_heal: {
+		trigger: { global: "recoverAfter" },
+		check: (event, player) => xai.ambushHeal(event, player),
+		filter: (event, player) => ambushes.get(event.player)?.owner === player,
+		async content(event, trigger, player) {
+			const entry = ambushes.get(trigger.player);
+			if (!entry || entry.owner !== player) {
+				return;
+			}
+			ambushes.delete(trigger.player);
+			trigger.player.unmarkSkill("xxtp_qianxi_mark");
+			await game.cardsDiscard([entry.card]);
+			await player.draw(2);
+			playVoice(player, "madai", "qianxi_heal", event);
+		},
+	},
+};

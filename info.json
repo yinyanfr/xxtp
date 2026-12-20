@@ -1,0 +1,8 @@
+{
+	"name": "下限突破",
+	"intro": "个人自用武将扩展，代号 xxtp。魏、蜀、吴、群各3名武将；已实现技能及启发式AI，并应用试玩修复。配音由 elevenlabs.io 生成，免费计划素材仅按适用许可使用，详见 AUDIO-LICENSE-NOTICE.md。",
+	"author": "无名玩家",
+	"diskURL": "",
+	"forumURL": "",
+	"version": "0.2.1"
+}

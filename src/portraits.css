@@ -1,0 +1,5 @@
+/* 小头像保留画面上部的人脸；完整原画不做破坏性裁切，双人将也共用原图。 */
+#window [style*="/image/xxtp/portraits/"],
+#arena [style*="/image/xxtp/portraits/"] {
+	background-position: center top !important;
+}

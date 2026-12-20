@@ -1,0 +1,241 @@
+[
+  {
+    "name": "lidian",
+    "label": "李典｜忘私谋远",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: WEI faction blue. Clear royal/slate blue outer cloth over simplified dark gray lamellar armor; calm thoughtful commander at plain map; keep map as simple graphic foreground, abstract tent and distant fortress only. Focus face and confident hand holding tally.",
+    "file": "portraits/lidian.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "xiahou_dun",
+    "label": "夏侯惇｜独目擎军",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: WEI faction blue. Rich blue cape and clean dark steel armor, simplified shield, one eye covered by dark patch; upright resolute veteran steadying comrade; minimal simple silhouettes of soldiers only. Do not show any injury.",
+    "file": "portraits/xiahou_dun.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "xuchu",
+    "label": "许褚｜解甲鏖战",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: WEI faction blue. Strong blue sash and folded blue-gray armor at waist, powerful bare-chested adult warrior with giant period sword in duel, confident expressive face, beautiful clean strong anatomy, minimal battlefield background, no gruesome debris. Armor not overly ornamented. Nonsexual.",
+    "file": "portraits/xuchu.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "guanyu",
+    "label": "关羽｜过关斩将",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: SHU faction RED. Use rich vermilion and carmine red robe/cape as dominant clothing faction color with warm gold details, black armor and small charcoal or jade accents (NO dominant green robe). Keep youthful red-faced black-bearded Guan Yu crossing a gate on reddish horse, crescent blade. Red banner, light pale mountain shapes, dramatic uncluttered composition.",
+    "file": "portraits/guanyu.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "zhangfei",
+    "label": "张飞｜酒烈矛狂",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: SHU faction RED. Bold vermilion cloth, burgundy sash and clean dark armor with red trim; broad expressive black-bearded warrior wielding long serpentine spear and wine gourd, readable pose. No dominant green clothes. Simplified muted mountain/dust silhouettes behind, no clutter.",
+    "file": "portraits/zhangfei.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "madai",
+    "label": "马岱｜藏锋伺隙",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: SHU faction RED. Dark red/wine-colored cloak/tunic and subtle deep red armor plates with tan/gold trim, clear silhouette, thoughtful young tactical commander quietly holding short saber from partial concealment; a few graphic rock and reed shapes only. Scene can have subtle pale olive foliage, but primary costume must read SHU RED, not green.",
+    "file": "portraits/madai.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "sunjian",
+    "label": "孙坚｜身当一面",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: WU faction GREEN. Rich jade green and emerald cloak and cloth over clean bronze-gray armor, green sashes and one green banner, avoid dominant red. Upright commander leading troops over stylized fortress battlement, confident and noble, minimal wall and soft sky shapes, no competing crowd.",
+    "file": "portraits/sunjian.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "xiaoqiao",
+    "label": "小乔｜暗香蚀骨",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: WU faction GREEN. Refined emerald-jade and soft pale mint/pistachio green Han-style silk skirt and robe with ivory undertones and restrained pink-flower accents, no dominant red garment. Adult East Asian woman, delicate face, holds small fragrant blossom, simplified clean courtyard and pale branch shapes. Dignified and fully clothed; elegant smooth lines, clean subtle colors.",
+    "file": "portraits/xiaoqiao.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "chenwu_dongxi",
+    "label": "陈武＆董袭｜死战连舟",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: WU faction GREEN. Two equally prominent adult Chinese commanders, distinguish young face and mature beard, one emerald cloth and other muted olive-jade cloth with simple bronze armor. A wooden boat deck and one thick rope, a few pale turquoise wave forms, minimal masts. NOT red/orange-dominant clothing.",
+    "file": "portraits/chenwu_dongxi.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "huaxiong",
+    "label": "华雄｜一夫当关",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: QUN faction CHARCOAL GREY. Big imposing guard in clean gray, charcoal and muted slate-violet armor with small bronze highlights, holding polearm, standing in simplified gate opening. Focus huge confident silhouette and dignified face, little visual clutter, no reference to Guan Yu.",
+    "file": "portraits/huaxiong.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "yuanshu",
+    "label": "袁术｜淮南帝梦",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: QUN faction GREY. Elegant muted gray-lavender and charcoal aristocratic robes with selective restrained antique gold ornament, imperial jade seal held up, ambitious refined face. Simplified palace pillars and warm clean pale background, no dense embroidered texture or clutter.",
+    "file": "portraits/yuanshu.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "lijue_guosi",
+    "label": "李傕＆郭汜｜双狼噬阙",
+    "prompt": "Use case: style-transfer. Completely redraw the referenced ORIGINAL artwork as a clean, polished, modern Chinese historical trading-card character illustration with a distinctly original art identity. Clean graphic character design, elegant crisp contour linework, refined semi-realistic East Asian face, strong simplified clothing shapes and broad clear color blocks, smooth high-quality digital cel painting with selective softly blended shadows and subtle highlights. Beautiful clean colors, readable small scale, professional commercial game illustration finish. NOT painterly old-book texture, NOT paper grain, NOT grunge, NOT dirty scratches or noisy brush marks, NOT excessive armor ornament, NOT Western medieval fantasy, NOT photorealistic. Light clean atmospheric background with only 1 or 2 softly simplified large scene shapes, deliberately minimal visual competition; clear character silhouette, plenty of visual breathing room. Maintain the character identity and narrative action from the reference but simplify armor and details dramatically. Vertical full-bleed 2:3 character art, no text, no UI, no logo, no card frame, no signature. No reproduction of any existing copyrighted trading-card art. Keep a mature heroic grounded illustration, not chibi or exaggerated anime. Required faction colors and character changes: QUN faction CHARCOAL GREY. Both equally prominent distinct frontier commanders, one dark gray and one slate-purple gray clean cloak and armor, minimal bronze details, in front of pale palace gate shape. Strong readable poses and faces; original weapons. No overly busy battle debris.",
+    "file": "portraits/lijue_guosi.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "cover",
+    "label": "《下限突破》扩展包封面",
+    "prompt": "Use case: style-transfer. Redraw this ORIGINAL reference cover as a clean and vivid, premium horizontal 3:2 Chinese historical strategy card game expansion key visual. Bold clean elegant linework and polished modern digital illustration, simplified armor shapes, strong broad colors, softly blended highlights and shadows; absolutely NO old paper grain, weathering, dirty surfaces, sketch noise, excessive detailed backgrounds or clutter. Four equal prominent heroic generals arranged like original reference around a clear pale sky and simplified fortress landscape. CORRECT faction color mapping: Xiahou Dun WEI blue cape with dark armor; Guan Yu SHU vermilion RED cape/robe, black beard (not green); Sun Jian WU jade GREEN cape (not red); Hua Xiong QUN charcoal grey armor and muted gray-violet fabric. Keep each distinct. Exactly four large bold clean brush-calligraphy simplified Chinese characters at top: “下限突破” clearly legible, centered, no other wording or text, no card frames logos or watermark. Balanced full bleed, clean silhouettes and readable title at small thumbnail, fresh bright colors yet grounded original Chinese illustration style. No copying any existing game art.",
+    "file": "cover/cover.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB"
+  },
+  {
+    "name": "marker_qianxi",
+    "label": "潜袭·独立图标",
+    "prompt": "Redraw this original icon reference as a clean production-quality Chinese historical strategy card game UI badge. Retain the specific function and basic symbol composition from the reference, but make the picture much cleaner, brighter, and simpler. Smooth flat or cel-shaded broad color fills, clear decisive dark contour, restrained clean golden highlight edge, elegant clear shape separation, no mottled textures, no grunge, no dust, no fine engraved ornament, no antique patina, no realistic surface grain. Square centered isolated symbol with generous genuine transparent alpha around it, readable when scaled to 32–64 pixels. No background, frame, text, letters, labels, numerals, drop shadows, or watermark. Closed neutral slate-teal military dispatch case with gold clasp and compact sheathed dagger behind it. It must not reveal hidden red/black card color.",
+    "file": "markers/marker_qianxi.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "transparent_pixels_pct": 68.0
+  },
+  {
+    "name": "marker_liang",
+    "label": "粮·独立图标",
+    "prompt": "Redraw this original icon reference as a clean production-quality Chinese historical strategy card game UI badge. Retain the specific function and basic symbol composition from the reference, but make the picture much cleaner, brighter, and simpler. Smooth flat or cel-shaded broad color fills, clear decisive dark contour, restrained clean golden highlight edge, elegant clear shape separation, no mottled textures, no grunge, no dust, no fine engraved ornament, no antique patina, no realistic surface grain. Square centered isolated symbol with generous genuine transparent alpha around it, readable when scaled to 32–64 pixels. No background, frame, text, letters, labels, numerals, drop shadows, or watermark. Simple warm ochre cloth grain sack with golden millet motif and gold tie. Does not reveal hidden card information.",
+    "file": "markers/marker_liang.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "transparent_pixels_pct": 65.5
+  },
+  {
+    "name": "status_danxin",
+    "label": "丹心·黑杀计数",
+    "prompt": "Redraw this original icon reference as a clean production-quality Chinese historical strategy card game UI badge. Retain the specific function and basic symbol composition from the reference, but make the picture much cleaner, brighter, and simpler. Smooth flat or cel-shaded broad color fills, clear decisive dark contour, restrained clean golden highlight edge, elegant clear shape separation, no mottled textures, no grunge, no dust, no fine engraved ornament, no antique patina, no realistic surface grain. Square centered isolated symbol with generous genuine transparent alpha around it, readable when scaled to 32–64 pixels. No background, frame, text, letters, labels, numerals, drop shadows, or watermark. A black-ink Chinese saber angled up, next to two small bronze tally strokes. Sole concept of black attack tally; don't draw actual numbers or second saber. Warm bronze and charcoal.",
+    "file": "markers/status_danxin.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "transparent_pixels_pct": 83.1
+  },
+  {
+    "name": "status_red_lock",
+    "label": "潜袭·红色封锁",
+    "prompt": "Redraw this original icon reference as a clean production-quality Chinese historical strategy card game UI badge. Retain the specific function and basic symbol composition from the reference, but make the picture much cleaner, brighter, and simpler. Smooth flat or cel-shaded broad color fills, clear decisive dark contour, restrained clean golden highlight edge, elegant clear shape separation, no mottled textures, no grunge, no dust, no fine engraved ornament, no antique patina, no realistic surface grain. Square centered isolated symbol with generous genuine transparent alpha around it, readable when scaled to 32–64 pixels. No background, frame, text, letters, labels, numerals, drop shadows, or watermark. A circular cinnabar red Han-style lacquer seal with thin antique gold rim, containing a simple unmistakable locked padlock symbol in gold. Strong red disk, simple compact design, no extra symbols.",
+    "file": "markers/status_red_lock.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "transparent_pixels_pct": 69.7
+  },
+  {
+    "name": "status_black_lock",
+    "label": "潜袭·黑色封锁",
+    "prompt": "Redraw this original icon reference as a clean production-quality Chinese historical strategy card game UI badge. Retain the specific function and basic symbol composition from the reference, but make the picture much cleaner, brighter, and simpler. Smooth flat or cel-shaded broad color fills, clear decisive dark contour, restrained clean golden highlight edge, elegant clear shape separation, no mottled textures, no grunge, no dust, no fine engraved ornament, no antique patina, no realistic surface grain. Square centered isolated symbol with generous genuine transparent alpha around it, readable when scaled to 32–64 pixels. No background, frame, text, letters, labels, numerals, drop shadows, or watermark. A circular charcoal-black Han-style lacquer seal with thin antique bronze rim, containing a simple unmistakable locked padlock symbol in pale antique gold. Design mirrors red seal, strong black disk, simple compact shape, no extra symbols.",
+    "file": "markers/status_black_lock.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "transparent_pixels_pct": 58.7
+  },
+  {
+    "name": "status_tianxiang",
+    "label": "天香·待失去体力",
+    "prompt": "Redraw this original icon reference as a clean production-quality Chinese historical strategy card game UI badge. Retain the specific function and basic symbol composition from the reference, but make the picture much cleaner, brighter, and simpler. Smooth flat or cel-shaded broad color fills, clear decisive dark contour, restrained clean golden highlight edge, elegant clear shape separation, no mottled textures, no grunge, no dust, no fine engraved ornament, no antique patina, no realistic surface grain. Square centered isolated symbol with generous genuine transparent alpha around it, readable when scaled to 32–64 pixels. No background, frame, text, letters, labels, numerals, drop shadows, or watermark. One stylized blooming pink-red peony with one compact deep red drop under it, dark bronze outlines, simple petals, elegant and clearly hazardous but not gore. Compact silhouette.",
+    "file": "markers/status_tianxiang.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "transparent_pixels_pct": 66.7
+  },
+  {
+    "name": "status_reset_limited",
+    "label": "凶算·待恢复限定技",
+    "prompt": "Redraw this original icon reference as a clean production-quality Chinese historical strategy card game UI badge. Retain the specific function and basic symbol composition from the reference, but make the picture much cleaner, brighter, and simpler. Smooth flat or cel-shaded broad color fills, clear decisive dark contour, restrained clean golden highlight edge, elegant clear shape separation, no mottled textures, no grunge, no dust, no fine engraved ornament, no antique patina, no realistic surface grain. Square centered isolated symbol with generous genuine transparent alpha around it, readable when scaled to 32–64 pixels. No background, frame, text, letters, labels, numerals, drop shadows, or watermark. A jade-bronze military tally token encircled by a clear curved return arrow, and one small sand hourglass flanking the token. Warm antique bronze, compact silhouette, recognizable reset/pending action.",
+    "file": "markers/status_reset_limited.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "transparent_pixels_pct": 70.5
+  },
+  {
+    "name": "status_grant_luanwu",
+    "label": "凶算·待获得乱武",
+    "prompt": "Redraw this original icon reference as a clean production-quality Chinese historical strategy card game UI badge. Retain the specific function and basic symbol composition from the reference, but make the picture much cleaner, brighter, and simpler. Smooth flat or cel-shaded broad color fills, clear decisive dark contour, restrained clean golden highlight edge, elegant clear shape separation, no mottled textures, no grunge, no dust, no fine engraved ornament, no antique patina, no realistic surface grain. Square centered isolated symbol with generous genuine transparent alpha around it, readable when scaled to 32–64 pixels. No background, frame, text, letters, labels, numerals, drop shadows, or watermark. Two crossed compact antique bronze Chinese short swords with a tiny sand hourglass in front, simple bold crossed silhouette, old bronze, restrained muted plum accents. No character or violence.",
+    "file": "markers/status_grant_luanwu.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "transparent_pixels_pct": 72.8
+  }
+]
