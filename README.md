@@ -1,4 +1,4 @@
-# 下限突破 · elevenlabs.io
+# 下限突破
 
 无名杀十二武将扩展：魏、蜀、吴、群各三名，完整立绘、重设计技能、启发式 AI 与 91 条配音。以经典八人军争身份局为设计环境，当前仅支持离线游玩。
 
@@ -60,7 +60,7 @@ corepack pnpm@10 -C ../../.. dev
 `.github/workflows/publish.yml` 监听 `main` 推送：
 
 1. 比较推送前后 `package.json` 的版本。版本变化时，要求与 `info.json` 一致，并在 `CHANGELOG.md` 存在 `## 版本 — 日期` 条目。
-2. 安装锁定的构建依赖，执行独立 Lint，构建并校验 ZIP。以 `v版本` 创建 Release，正文取自对应 Changelog 小节，标题保留 `elevenlabs.io` 署名；已存在的 Release 不覆盖。
+2. 安装锁定的构建依赖，执行独立 Lint，构建并校验 ZIP。以 `v版本` 创建 Release，正文取自对应 Changelog 小节，在正文中保留音频来源致谢；已存在的 Release 不覆盖。
 3. 仅网站、展示数据、媒体、许可或相关构建配置发生变化时部署 Pages；仅修改技能结算代码且未改变展示数据，不重新部署网站。
 
 首次需在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。工作流使用 `contents: write` 创建 Release，Pages 部署使用 `pages: write` 与 `id-token: write`，无需额外长期 Token。可手动运行工作流重试当前版本与网站部署。
@@ -72,7 +72,7 @@ CI 仅在临时 checkout 通过 `scripts/prepare-ci.mjs` 移除 `noname` workspa
 ## 许可与已知边界
 
 - 代码：[GPL-3.0-only](LICENSE)。图片、音频及原始交付资料遵循各自许可，代码许可不代表已取得所有素材的再授权。
-- [音频许可说明](assets/下限突破-完整配音/LICENSE-NOTICE.md)：配音由 **elevenlabs.io** 生成，生成时为 **Free 计划**，不含商用许可。公开非商业分享须按说明在发布标题中署名 `elevenlabs.io` 或 `11.ai`，简介署名不能代替标题。具体音色来源资料仍有待补充。
+- [音频许可说明](assets/下限突破-完整配音/LICENSE-NOTICE.md)：配音由 **elevenlabs.io** 生成，感谢其提供语音生成服务。生成时为 **Free 计划**，不含商用许可；适用条款及用途仍需核对。来源致谢保留在正文、网站页脚及随包说明中，不加入项目或发布标题。具体音色来源资料仍有待补充。
 - 91 条音频已完成资源、解码和定向播放验证，不代表新增音频全部逐句人工听审或跨客户端完整回放验收。
 - 当前 `connect: false`；不追溯修复旧录像，不保证任意其他扩展组合。AI 为公开信息下的保守启发式，不是完整救援搜索或胜率保证。
 - [完整工程、规则、AI 与验证记录](docs/xxtp-extension.md) · 原始规则、美术、配音与试玩录像保留于 `assets/`。

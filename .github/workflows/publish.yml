@@ -109,7 +109,7 @@ jobs:
                   else
                     gh release create "v$VERSION" "output/xxtp-$VERSION.zip" \
                       --target "$GITHUB_SHA" \
-                      --title "下限突破 $VERSION · elevenlabs.io" \
+                      --title "下限突破 $VERSION" \
                       --notes-file output-notes.md
                   fi
 
