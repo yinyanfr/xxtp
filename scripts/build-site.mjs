@@ -35,7 +35,7 @@ const voices = await literal("src/audio.ts", "lines");
 const content = JSON.parse(await readFile("site/content.json", "utf8"));
 const info = JSON.parse(await readFile("info.json", "utf8"));
 // 当前规则已整合试玩修订；历史原稿与补丁仅用于追溯，不在构建时重复叠加。
-const rules = await readFile("assets/下限突破-规则集版-v2.md", "utf8");
+const rules = await readFile("assets/下限突破-规则集版-v3.md", "utf8");
 function between(text, start, end) {
 	const from = text.indexOf(start);
 	const to = text.indexOf(end, from + start.length);

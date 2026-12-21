@@ -50,7 +50,7 @@ export const qunSkills: Record<string, any> = {
 	},
 	xxtp_shizhan: {
 		enable: "phaseUse",
-		usable: 2,
+		usable: 1,
 		filterTarget: (card, player, target) => target !== player && target.canUse({ name: "juedou", isCard: true }, player),
 		async content(event, trigger, player) {
 			playVoice(player, "huaxiong", "shizhan_common", event);

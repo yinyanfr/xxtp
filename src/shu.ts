@@ -16,8 +16,8 @@ export const shuSkills: Record<string, any> = {
 	xxtp_yijue: {
 		...shaConversion,
 		mod: {
-			targetInRange(card) {
-				if (card.name === "sha") {
+			targetInRange(card, player) {
+				if (card.name === "sha" && get.color(card, player) === "black") {
 					return true;
 				}
 			},
@@ -207,17 +207,25 @@ export const shuSkills: Record<string, any> = {
 	},
 	xxtp_qianxi_heal: {
 		trigger: { global: "recoverAfter" },
-		check: (event, player) => xai.ambushHeal(event, player),
-		filter: (event, player) => ambushes.get(event.player)?.owner === player,
+		check: (event, player) => xai.ambushHeal(event, player, event.xxtp_qianxi_heal_owner_turn),
+		filter(event, player) {
+			const owned = ambushes.get(event.player)?.owner === player;
+			if (owned) {
+				// 触发瞬间的当前回合决定摸牌数，不能受确认期间回合变化影响。
+				event.xxtp_qianxi_heal_owner_turn ??= _status.currentPhase === player;
+			}
+			return owned;
+		},
 		async content(event, trigger, player) {
 			const entry = ambushes.get(trigger.player);
 			if (!entry || entry.owner !== player) {
 				return;
 			}
+			const count = (trigger.xxtp_qianxi_heal_owner_turn ?? _status.currentPhase === player) ? 2 : 1;
 			ambushes.delete(trigger.player);
 			unmarkAmbush(trigger.player);
 			await game.cardsDiscard([entry.card]);
-			await player.draw(2);
+			await player.draw(count);
 			playVoice(player, "madai", "qianxi_heal", event);
 		},
 	},

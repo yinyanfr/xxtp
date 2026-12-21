@@ -314,7 +314,9 @@ export function awakeningCost(card: Card, player: Player): number {
 			return 0;
 		}
 		const used = player.getHistory("useCard", event => event.getParent("phaseUse") === phase && event.card.name === "sha" && get.color(event.card) === "black").length;
-		const urgent = game.hasPlayer(target => relation(player, target) < -0.4 && target.hp <= 2 && player.canUse({ name: "sha" }, target));
+		const source = Array.isArray((card as any).cards) && (card as any).cards.length ? (card as any).cards : [card];
+		const sha = get.autoViewAs({ name: "sha", color: get.color(card, player), suit: get.suit(card, player), cards: source }, undefined, player);
+		const urgent = game.hasPlayer(target => relation(player, target) < -0.4 && target.hp <= 2 && player.canUse(sha, target));
 		// 第二黑的长期成本；达到阈值后不再扣费，也不提前移除义绝。
 		if (used === 1 && !urgent && player.hp > 2) {
 			return 2;
@@ -365,8 +367,31 @@ export function ambushCheck(event: GameEvent, player: Player): boolean {
 	return same * (cancel - relation(player, target) * 0.6) + (1 - same) * recycle > keep;
 }
 
-export function ambushHeal(event: GameEvent, player: Player): boolean {
-	return drawValue(player, player, 2) > (relation(player, event.player) < -0.4 && event.player.countCards("h") >= 3 && _status.currentPhase?.isPhaseUsing() ? 2.4 : 1);
+export function ambushHeal(event: GameEvent, player: Player, ownTurn = _status.currentPhase === player): boolean {
+	const target = event.player;
+	if (!target.isIn()) {
+		return false;
+	}
+	// 回合外只收回一张投入的资源；是否兑现应与保留伏牌的后续控制价值比较。
+	const gain = drawValue(player, player, ownTurn ? 2 : 1);
+	const side = relation(player, target);
+	let keep = 1 + Math.min(4, target.countCards("h")) * 0.12;
+	if (side < -0.4) {
+		keep += 0.4;
+		if (target.countCards("h") >= 3) {
+			keep += 0.35;
+		}
+		if (target.isPhaseUsing?.()) {
+			keep += 0.35;
+		}
+		// 即将死亡或后续响应机会很少时，及时兑现而非继续保留。
+		if (target.hp <= 1) {
+			keep = Math.min(keep, 0.85);
+		}
+	} else if (side > 0.4) {
+		keep = Math.min(keep, ownTurn ? 1.4 : 1.8);
+	}
+	return gain > keep;
 }
 
 export interface YinghunPlan {
@@ -404,17 +429,16 @@ export function giftScore(player: Player, target: Player, card: Card, event: Gam
 	let score = relation(player, target) * value + (registered ? 0 : loseHpValue(player, target)) * 0.85;
 	if (!player.awakenedSkills.includes("xxtp_piaoling") && player.hasSkill("xxtp_piaoling")) {
 		const unseen = game.filterPlayer(current => current !== player && !tianxiangHistory(player).includes(tianxiangRecipientId(current)));
-		// 只惩罚首次覆盖；死亡可能自然收窄条件，但不预先把低血角色当作已经死亡。
+		// 只惩罚首次覆盖；补偿会抵消部分机会成本，但不把延迟觉醒当作纯收益。
 		if (unseen.includes(target)) {
 			const natural = unseen.filter(current => current.hp <= 1).length * 0.15;
-			score -= (unseen.length === 1 ? 1.1 : 0.25 / unseen.length) * (1 - Math.min(0.5, natural));
+			score -= (unseen.length === 1 ? piaolingAwakeningCost(player) : 0.25 / unseen.length) * (1 - Math.min(0.5, natural));
 		}
 	}
 	return score;
 }
 
-/** 比较失去赠牌输出与失去黑桃转红桃，不假设红颜恒定提供双倍材料。 */
-export function piaolingChoice(player: Player): number {
+function piaolingScores(player: Player) {
 	const cards = player.getCards("he");
 	const hearts = cards.filter(card => card.suit === "heart").length;
 	const spades = cards.filter(card => card.suit === "spade").length;
@@ -423,7 +447,32 @@ export function piaolingChoice(player: Player): number {
 	const friendlyOutput = game.filterPlayer(target => target !== player && relation(player, target) > 0.3).reduce((sum, target) => sum + Math.min(4, target.countCards("h")) * 0.2, 0);
 	const defense = pressure * (player.hp <= 2 ? 1.6 : 0.8) + spades * 0.55 + (player === game.zhu ? 0.8 : 0) + (player.getCards("j").some(card => card.name === "shandian") ? 0.8 : 0);
 	const offense = enemies.reduce((sum, target) => sum + (target.hp <= 1 ? 2.5 : target.hp === 2 ? 1.3 : 0.5), 0) * clamp((hearts + 1) / 2, 0.5, 1.5);
+	return { defense, offense, friendlyOutput };
+}
+
+/** 比较失去赠牌输出与失去黑桃转红桃，不假设红颜恒定提供双倍材料。 */
+export function piaolingChoice(player: Player): number {
+	const { defense, offense, friendlyOutput } = piaolingScores(player);
 	return offense - friendlyOutput > defense ? 1 : 0;
+}
+
+/** 抵消觉醒上限与即时资源补偿后的机会成本，单位为一次首次赠牌的评分额度。 */
+export function piaolingAwakeningCost(player: Player): number {
+	const { defense, offense, friendlyOutput } = piaolingScores(player);
+	const loss = Math.min(defense, Math.max(0, offense - friendlyOutput));
+	const reward = Math.max(player.isDamaged() ? -loseHpValue(player, player, 1) : 0, drawValue(player, player, 2));
+	return clamp(0.25 + Math.max(0, loss - reward - 0.4) * 0.12, 0.25, 1.1);
+}
+
+/** 飘零奖励选择：0回复，1摸牌；只在增上限完成后评估，不读取未来牌。 */
+export function piaolingReward(player: Player): number {
+	if (!player.isIn() || !player.isDamaged() || player.maxHp - player.hp <= 0) {
+		return 1;
+	}
+	const pressure = game.filterPlayer(target => relation(player, target) < -0.3).reduce((sum, target) => sum + (target.canUse({ name: "sha", isCard: true }, player, false) ? 0.6 + Math.min(4, target.countCards("h")) * 0.12 : 0.2), 0);
+	const recover = -loseHpValue(player, player, 1) + pressure * (player.hp <= 2 ? 0.45 : 0.12);
+	const draw = drawValue(player, player, 2);
+	return recover > draw ? 0 : 1;
 }
 
 export function chainScore(player: Player, target: Player): number {

@@ -193,7 +193,19 @@ export const wuSkills: Record<string, any> = {
 			}
 			player.awakenSkill("xxtp_piaoling");
 			syncPublicStorage(player, "xxtp_piaoling");
-			const result = await player.chooseControl({ controls: ["失去天香②", "失去红颜"], prompt: "飘零：选择失去一项能力（无额外收益）", ai: () => lib.skill.xxtp_rules.xxtpAI.piaolingChoice(get.event().player) }).forResult();
+			await player.gainMaxHp(1);
+			const reward = await player.chooseControl({ controls: ["回复1点体力", "摸两张牌"], prompt: "飘零：回复1点体力或摸两张牌", ai: () => lib.skill.xxtp_rules.xxtpAI.piaolingReward(get.event().player) }).forResult();
+			if (reward.index === 0) {
+				await player.recover(1);
+			} else {
+				await player.draw(2);
+			}
+			capturePublicState();
+			if (!player.isIn()) {
+				return;
+			}
+			// 奖励与能力取舍是两次独立选择；取消、超时或托管也不能跳过能力损失。
+			const result = await player.chooseControl({ controls: ["失去天香②", "失去红颜"], prompt: "飘零：选择永久失去一项能力", ai: () => lib.skill.xxtp_rules.xxtpAI.piaolingChoice(get.event().player) }).forResult();
 			player.storage.xxtp_piaoling_choice = result.index === 1 ? "hongyan" : "give";
 			syncPublicStorage(player, "xxtp_piaoling");
 			syncPublicStorage(player, "xxtp_piaoling_choice");

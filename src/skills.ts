@@ -6,7 +6,7 @@ import { runtimeSkills } from "./runtime";
 import { installSkillAI } from "./ai";
 import { audioTranslate, voiceSkills } from "./audio";
 
-// 当前展示与结算依据 assets/ 中的卡面版 v2 / 规则集版 v2；原稿和试玩补丁保留用于追溯。
+// 当前展示与结算依据 assets/ 中的卡面版 v3 / 规则集版 v3；原稿和试玩补丁保留用于追溯。
 const skillDescriptions = {
 	xxtp_xunxun: {
 		name: "恂恂",
@@ -30,7 +30,7 @@ const skillDescriptions = {
 	},
 	xxtp_yijue: {
 		name: "义绝",
-		description: "你可以将一张牌当【杀】使用或打出；你使用【杀】无距离和次数限制。",
+		description: "你可以将一张牌当【杀】使用或打出；你使用【杀】没有数量限制，你使用黑色【杀】没有距离限制。",
 	},
 	xxtp_danxin: {
 		name: "丹心",
@@ -50,7 +50,7 @@ const skillDescriptions = {
 	},
 	xxtp_qianxi: {
 		name: "潜袭",
-		description: "出牌阶段开始时，你可以摸一张牌，然后选择至多两名没有“潜袭”牌的其他角色，各将一张手牌背面朝上置于其武将牌上，称为“潜袭”。有“潜袭”牌的角色于其回合外使用或打出有颜色的牌时，你可以展示并移去其“潜袭”牌。若两牌颜色相同，则此牌无效，且该角色本回合内不能使用或打出同色牌；否则，当此牌因使用或打出置入弃牌堆后，你获得之。有“潜袭”牌的角色回复体力后，你可以移去其“潜袭”牌并摸两张牌。",
+		description: "出牌阶段开始时，你可以摸一张牌，然后选择至多两名没有“潜袭”牌的其他角色，各将一张手牌背面朝上置于其武将牌上，称为“潜袭”。有“潜袭”牌的角色于其回合外使用或打出有颜色的牌时，你可以展示并移去其“潜袭”牌。若两牌颜色相同，则此牌无效，且该角色本回合内不能使用或打出同色牌；否则，当此牌因使用或打出置入弃牌堆后，你获得之。有“潜袭”牌的角色回复体力后，你可以移去其“潜袭”牌，然后若此时为你的回合内，你摸两张牌，否则你摸一张牌。",
 	},
 	xxtp_yinghun: {
 		name: "英魂",
@@ -66,7 +66,7 @@ const skillDescriptions = {
 	},
 	xxtp_piaoling: {
 		name: "飘零",
-		description: "觉醒技，准备阶段开始时，若所有其他存活角色均曾因你〖天香〗的第二项效果获得牌，你须选择一项：①令〖天香〗失去第二项效果；②失去〖红颜〗。",
+		description: "觉醒技，准备阶段开始时，若所有其他存活角色均曾因你〖天香〗的第二项效果获得牌，你增加1点体力上限，回复1点体力或摸两张牌，然后须选择一项：①令〖天香〗失去第二项效果；②失去〖红颜〗。",
 	},
 	xxtp_fenming: {
 		name: "奋命",
@@ -82,7 +82,7 @@ const skillDescriptions = {
 	},
 	xxtp_shizhan: {
 		name: "势斩",
-		description: "出牌阶段限两次，你可以令一名其他角色视为对你使用一张【决斗】。",
+		description: "出牌阶段限一次，你可以令一名其他角色视为对你使用一张【决斗】。",
 	},
 	xxtp_duliang: {
 		name: "督粮",
