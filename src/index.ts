@@ -15,8 +15,8 @@ export default function (): importExtensionConfig {
 		name: info.name,
 		key: "xxtp",
 		editable: false,
-		// 联机改造尚在验收中，完整验证通过后才开放入口。
-		connect: false,
+		// 联机功能处于测试期：仅支持相同版本本体与扩展的经典身份局。
+		connect: true,
 		content() {
 			installReconnect();
 			installVoicePlayback();
