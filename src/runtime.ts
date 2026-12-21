@@ -1,4 +1,5 @@
 import { game, get, lib } from "noname";
+import { capturePublicState, rememberDefinition, resetPublicState, restorePublicState, syncPublicStorage } from "./online";
 
 // 实体牌不放入 storage 或 expansion，避免通用标记查看器向任何玩家泄露背面牌。
 export const ambushes = new Map<Player, { owner: Player; card: Card }>();
@@ -10,21 +11,45 @@ export function grainCards(player: Player): Card[] {
 	return grain.get(player) ?? [];
 }
 
+export function grainCount(player: Player): number {
+	return player.storage.xxtp_grain_count ?? grainCards(player).length;
+}
+
+export function syncGrain(player: Player): void {
+	player.storage.xxtp_grain_count = grainCards(player).length;
+	syncPublicStorage(player, "xxtp_grain_count");
+}
+
+export function unmarkAmbush(target: Player): void {
+	target.storage.xxtp_qianxi_mark = false;
+	syncPublicStorage(target, "xxtp_qianxi_mark");
+	target.unmarkSkill("xxtp_qianxi_mark");
+	capturePublicState();
+}
+
 /** 对应技能失去或人物死亡时，由规则清理移出游戏的实体牌。 */
 export function clearAmbushes(owner: Player): void {
+	if (game.online) {
+		return;
+	}
 	for (const [target, entry] of ambushes) {
 		if (entry.owner === owner || target === owner) {
 			ambushes.delete(target);
-			target.unmarkSkill("xxtp_qianxi_mark");
+			unmarkAmbush(target);
 			game.cardsDiscard([entry.card]);
 		}
 	}
 }
 
 export function clearGrain(player: Player): void {
+	if (game.online) {
+		return;
+	}
 	const cards = grainCards(player);
 	grain.delete(player);
+	syncGrain(player);
 	player.unmarkSkill("xxtp_duliang");
+	capturePublicState();
 	if (cards.length) {
 		game.cardsDiscard(cards);
 	}
@@ -47,6 +72,7 @@ export function luanwuAvailable(player: Player, id: string): boolean {
 
 /** 恢复已保存的内部 ID 只注册定义，不授予技能或改写已用状态。 */
 export function registerLuanwu(id: string): void {
+	rememberDefinition(id);
 	if (lib.skill[id]) {
 		return;
 	}
@@ -71,13 +97,17 @@ export function grantLuanwu(target: Player): string {
 		id = `xxtp_luanwu_instance_${++instance}`;
 	} while (lib.skill[id] || [...game.players, ...game.dead].some(player => player.getStorage("xxtp_luanwu_registry").includes(id)));
 	registerLuanwu(id);
+	game.broadcast(function (skill) {
+		lib.skill.xxtp_luanwu_registry.register(skill);
+	}, id);
 	game.addVideo("xxtp_luanwu_register", target, id);
 	const ids = target.getStorage("xxtp_luanwu_registry").slice();
 	ids.push(id);
 	target.storage.xxtp_luanwu_registry = ids;
-	target.syncStorage("xxtp_luanwu_registry");
+	syncPublicStorage(target, "xxtp_luanwu_registry");
 	target.addSkill("xxtp_luanwu_registry");
 	target.addSkill(id);
+	capturePublicState();
 	game.log(target, "获得了〖乱武〗实例", `#g${id}`);
 	return id;
 }
@@ -90,7 +120,7 @@ export function deferXiongsuan(event: GameEvent, target: Player, skill?: string)
 	event.xxtp_deferred = `xxtp_deferred_${get.id()}`;
 	const pending = (target.storage.xxtp_deferred_pending ??= []);
 	pending.push({ id: event.xxtp_deferred, phase: phaseId(phaseOf(event)), skill });
-	target.syncStorage("xxtp_deferred_pending");
+	syncPublicStorage(target, "xxtp_deferred_pending");
 }
 
 /** 持久公开历史与本回合待失血集合分开；按小乔实例保存来源。 */
@@ -115,15 +145,16 @@ export function tianxiangPending(player: Player, phase?: GameEvent): boolean {
 export function recordTianxiang(player: Player, target: Player): void {
 	if (!target.storage.xxtp_tianxiang_recipient_id) {
 		target.storage.xxtp_tianxiang_recipient_id = target.playerid!;
-		target.syncStorage("xxtp_tianxiang_recipient_id");
+		syncPublicStorage(target, "xxtp_tianxiang_recipient_id");
 	}
 	const recipient = tianxiangRecipientId(target);
 	const ids = tianxiangHistory(player).slice();
 	if (!ids.includes(recipient)) {
 		ids.push(recipient);
 		player.storage.xxtp_tianxiang_history = ids;
-		player.syncStorage("xxtp_tianxiang_history");
+		syncPublicStorage(player, "xxtp_tianxiang_history");
 		player.markSkill("xxtp_tianxiang_history");
+		capturePublicState();
 	}
 }
 
@@ -137,8 +168,9 @@ export function registerTianxiangLoss(phase: GameEvent, target: Player): void {
 	if (!pending.includes(phaseId(phase))) {
 		pending.push(phaseId(phase));
 		target.storage.xxtp_tianxiang_pending = pending;
-		target.syncStorage("xxtp_tianxiang_pending");
+		syncPublicStorage(target, "xxtp_tianxiang_pending");
 		target.markSkill("xxtp_tianxiang_pending");
+		capturePublicState();
 	}
 }
 
@@ -146,6 +178,7 @@ export function registerTianxiangLoss(phase: GameEvent, target: Player): void {
 export const runtimeSkills: Record<string, any> = {
 	xxtp_luanwu_registry: {
 		charlotte: true,
+		register: registerLuanwu,
 		init(player) {
 			player.getStorage("xxtp_luanwu_registry").forEach(registerLuanwu);
 		},
@@ -168,6 +201,7 @@ export const runtimeSkills: Record<string, any> = {
 		intro: { content: "本回合结束后因〖天香〗失去1点体力（同回合不重复）" },
 	},
 	xxtp_rules: {
+		restorePublicState,
 		mod: {
 			wuxieEnabled(card, player, target) {
 				const use = get.event().getParent("useCard");
@@ -194,11 +228,12 @@ export const runtimeSkills: Record<string, any> = {
 			if (recipients.size) {
 				for (const target of recipients) {
 					target.storage.xxtp_tianxiang_pending = target.getStorage("xxtp_tianxiang_pending").filter(id => id !== turn);
-					target.syncStorage("xxtp_tianxiang_pending");
+					syncPublicStorage(target, "xxtp_tianxiang_pending");
 					if (!target.storage.xxtp_tianxiang_pending.length) {
 						target.unmarkSkill("xxtp_tianxiang_pending");
 					}
 				}
+				capturePublicState();
 				for (const target of [...recipients].sortBySeat(trigger.player)) {
 					if (target.isIn()) {
 						await target.loseHp(1);
@@ -208,7 +243,7 @@ export const runtimeSkills: Record<string, any> = {
 			const pending = [...game.players, ...game.dead].flatMap(target => (target.storage.xxtp_deferred_pending ?? []).filter(entry => entry.phase === turn).map(entry => ({ ...entry, target })));
 			for (const entry of pending) {
 				entry.target.storage.xxtp_deferred_pending = entry.target.storage.xxtp_deferred_pending.filter(current => current.id !== entry.id);
-				entry.target.syncStorage("xxtp_deferred_pending");
+				syncPublicStorage(entry.target, "xxtp_deferred_pending");
 				const resolved = entry.target.getStorage("xxtp_deferred_resolved").slice();
 				if (resolved.includes(entry.id)) {
 					continue;
@@ -216,7 +251,7 @@ export const runtimeSkills: Record<string, any> = {
 				// 在任何实际恢复/授权之前消费回调，重复投递不得产生第二次效果。
 				resolved.push(entry.id);
 				entry.target.storage.xxtp_deferred_resolved = resolved;
-				entry.target.syncStorage("xxtp_deferred_resolved");
+				syncPublicStorage(entry.target, "xxtp_deferred_resolved");
 				if (!entry.target.isIn()) {
 					continue;
 				}
@@ -224,7 +259,7 @@ export const runtimeSkills: Record<string, any> = {
 					// 已发动的限定技被引擎禁用，但仍然属于该角色，不能用默认 hasSkill 过滤它。
 					if (entry.target.getSkills(null, false, false).includes(entry.skill) && lib.skill[entry.skill]?.limited && !lib.skill[entry.skill]?.juexingji && entry.target.awakenedSkills.includes(entry.skill)) {
 						entry.target.restoreSkill(entry.skill);
-						entry.target.syncStorage(entry.skill);
+						syncPublicStorage(entry.target, entry.skill);
 						game.log(entry.target, "恢复了限定技实例", `#g${entry.skill}`);
 					}
 				} else {
@@ -237,6 +272,25 @@ export const runtimeSkills: Record<string, any> = {
 					recoveries.splice(i, 1);
 				}
 			}
+		},
+	},
+	xxtp_online_state: {
+		trigger: { global: ["gameStart", "phaseBegin", "phaseAfter", "useSkillAfter", "damageAfter", "changeSkillsAfter", "dieAfter"] },
+		forced: true,
+		silent: true,
+		lastDo: true,
+		charlotte: true,
+		forceDie: true,
+		filter: (event, player) => player === game.filterPlayer()[0],
+		async content(event, trigger, player) {
+			if (trigger.name === "game") {
+				ambushes.clear();
+				grain.clear();
+				recoveries.length = 0;
+				gifts.clear();
+				resetPublicState();
+			}
+			capturePublicState();
 		},
 	},
 	xxtp_qianxi_recycle: {

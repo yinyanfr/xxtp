@@ -124,9 +124,6 @@ export function playVoice(player: Player, character: string, branch: string | st
 	}
 	seen.add(key);
 	dispatched.set(event, seen);
-	if (!lib.config.background_speak) {
-		return;
-	}
 	const pool = branches.flatMap(branch => entries(character, branch));
 	if (!pool.length) {
 		return;
@@ -172,6 +169,7 @@ export function installVoicePlayback(): void {
 /** 转化牌与连续出杀必须在真实用牌/打出事件中判定，不在 mod 或 AI 查询中发声。 */
 export const voiceSkills: Record<string, any> = {
 	xxtp_voice_cards: {
+		playVoice,
 		trigger: { player: ["useCard", "respond"] },
 		forced: true,
 		silent: true,

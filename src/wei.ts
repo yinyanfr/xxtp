@@ -13,10 +13,12 @@ async function distribute(player) {
 		})
 		.set("filterMove", (from, to, moved) => typeof to !== "number" || to !== 1 || moved[1].length < 2)
 		.set("filterOk", moved => moved[1].length <= 2)
-		.set("processAI", list => xai.xunxunMove(list, player))
+		.set("processAI", list => lib.skill.xxtp_rules.xxtpAI.xunxunMove(list, get.event().player))
 		.forResult();
 	// 选择被中断且未返回分配结果时，仍使用合法的全部置底结果。
-	const [bottom, gain] = result.moved ?? [cards, []];
+	const moved = result.moved;
+	const valid = moved?.length === 2 && moved.every(list => Array.isArray(list)) && moved[1].length <= 2 && moved.flat().length === cards.length && new Set(moved.flat()).size === cards.length && moved.flat().every(card => cards.includes(card));
+	const [bottom, gain] = valid ? moved : [cards, []];
 	await game.cardsGotoPile(bottom);
 	if (gain.length) {
 		const gaining = player.gain({ cards: gain, animate: "draw" });
@@ -58,8 +60,11 @@ export const weiSkills: Record<string, any> = {
 		async content(event, trigger, player) {
 			const target = trigger.player === player ? trigger.source : trigger.player;
 			for (let i = 0; i < trigger.num && player.isIn() && target.isIn(); i++) {
-				const result = await player.chooseControl({ controls: ["摸牌交牌", "对方获底牌", "cancel2"], prompt: `忘隙（${i + 1}/${trigger.num}）：选择一项`, ai: () => xai.wangxiChoice(player, target) }).forResult();
-				if (result.control === "cancel2") {
+				const result = await player
+					.chooseControl({ controls: ["摸牌交牌", "对方获底牌", "cancel2"], prompt: `忘隙（${i + 1}/${trigger.num}）：选择一项`, ai: () => get.event().xxtp_choice })
+					.set("xxtp_choice", xai.wangxiChoice(player, target))
+					.forResult();
+				if (!["摸牌交牌", "对方获底牌"].includes(result.control)) {
 					continue;
 				}
 				player.logSkill("xxtp_wangxi", target);
@@ -67,7 +72,18 @@ export const weiSkills: Record<string, any> = {
 				if (result.index === 0) {
 					await player.draw(2);
 					if (player.isIn() && target.isIn() && player.countCards("he")) {
-						await player.chooseToGive({ target, position: "he", selectCard: 1, forced: true, prompt: "忘隙：交给对方一张牌", ai: card => (xai.relation(player, target) > 0 ? 8 - xai.cardCost(card, player) * 0.6 : 12 - xai.cardCost(card, player) * 2) });
+						await player.chooseToGive({
+							target,
+							position: "he",
+							selectCard: 1,
+							forced: true,
+							prompt: "忘隙：交给对方一张牌",
+							ai(card) {
+								const evt = get.event();
+								const ai = lib.skill.xxtp_rules.xxtpAI;
+								return ai.relation(evt.player, evt.target) > 0 ? 8 - ai.cardCost(card, evt.player) * 0.6 : 12 - ai.cardCost(card, evt.player) * 2;
+							},
+						});
 					}
 				} else {
 					await target.gain({ cards: get.bottomCards(2), animate: "draw" });
@@ -92,8 +108,11 @@ export const weiSkills: Record<string, any> = {
 					controls.push("弃置牌");
 				}
 				controls.push("cancel2");
-				const result = await player.chooseControl({ controls, prompt: `刚烈（${i + 1}/${trigger.num}）`, ai: () => xai.ganglieChoice(player, source, controls) }).forResult();
-				if (result.control === "cancel2") {
+				const result = await player
+					.chooseControl({ controls, prompt: `刚烈（${i + 1}/${trigger.num}）`, ai: () => get.event().xxtp_choice })
+					.set("xxtp_choice", xai.ganglieChoice(player, source, controls))
+					.forResult();
+				if (!controls.includes(result.control) || result.control === "cancel2") {
 					continue;
 				}
 				player.logSkill("xxtp_ganglie", source);
@@ -113,8 +132,25 @@ export const weiSkills: Record<string, any> = {
 			return event.getg?.(player)?.length > 0 && event.getParent("phaseDraw").player !== player && player.countCards("h") > 0 && game.hasPlayer(target => target !== player);
 		},
 		async content(event, trigger, player) {
-			const result = await player.chooseCardTarget({ prompt: "清俭：将任意数量手牌交给一名其他角色", position: "h", selectCard: [1, Infinity], filterCard: true, filterTarget: lib.filter.notMe, ai1: card => (game.hasPlayer(target => target !== player && xai.relation(player, target) > 0.3) ? xai.giveCardScore(card, player) : -1), ai2: target => xai.drawValue(player, target) - 0.4 }).forResult();
+			const result = await player
+				.chooseCardTarget({
+					prompt: "清俭：将任意数量手牌交给一名其他角色",
+					position: "h",
+					selectCard: [1, Infinity],
+					filterCard: true,
+					filterTarget: lib.filter.notMe,
+					ai1(card) {
+						const owner = get.event().player;
+						const ai = lib.skill.xxtp_rules.xxtpAI;
+						return game.hasPlayer(target => target !== owner && ai.relation(owner, target) > 0.3) ? ai.giveCardScore(card, owner) : -1;
+					},
+					ai2: target => lib.skill.xxtp_rules.xxtpAI.drawValue(get.event().player, target) - 0.4,
+				})
+				.forResult();
 			if (result.bool) {
+				if (result.targets?.length !== 1 || result.targets[0] === player || !result.targets[0].isIn() || !result.cards?.length || new Set(result.cards).size !== result.cards.length || !result.cards.every(card => player.getCards("h").includes(card))) {
+					return;
+				}
 				player.logSkill("xxtp_qingjian", result.targets);
 				playVoice(player, "xiahoudun", "qingjian_give", event);
 				await result.targets[0].gain({ cards: result.cards, source: player, animate: "giveAuto" });
@@ -146,18 +182,33 @@ export const weiSkills: Record<string, any> = {
 			const result = await player
 				.chooseTarget({
 					prompt: "裸衣：选择弃置你或此目标的一张牌",
-					filterTarget: (card, owner, current) => (current === owner || current === target) && current.countDiscardableCards(owner, "he") > 0,
-					ai: current => xai.luoyiVictim(player, target, current),
+					filterTarget: (card, owner, current) => (current === owner || current === get.event().xxtp_target) && current.countDiscardableCards(owner, "he") > 0,
+					ai: current => lib.skill.xxtp_rules.xxtpAI.luoyiVictim(get.event().player, get.event().xxtp_target, current),
 				})
+				.set("xxtp_target", target)
 				.forResult();
-			if (!result.bool) {
+			if (!result.bool || result.targets?.length !== 1) {
 				return;
 			}
 			player.logSkill("xxtp_luoyi", target);
 			const victim = result.targets[0];
+			if ((victim !== player && victim !== target) || !victim.isIn() || !victim.countDiscardableCards(player, "he")) {
+				return;
+			}
 			// 只记录弃置前公开的武器，弃出暗手牌后才揭示的牌不用于“夺兵刃”语音。
 			const weapons = victim.getCards("e").filter(card => get.subtype(card) === "equip1");
-			const discard = await player.discardPlayerCard({ target: victim, position: "he", forced: true, ai: button => xai.luoyiScore(player, target, victim, get.position(button.link) === "h" && victim !== player ? undefined : button.link) }).forResult();
+			const discard = await player
+				.discardPlayerCard({
+					target: victim,
+					position: "he",
+					forced: true,
+					ai(button) {
+						const evt = get.event();
+						return lib.skill.xxtp_rules.xxtpAI.luoyiScore(evt.player, evt.xxtp_target, evt.target, get.position(button.link) === "h" && evt.target !== evt.player ? undefined : button.link);
+					},
+				})
+				.set("xxtp_target", target)
+				.forResult();
 			if (!discard.bool || !discard.cards?.length) {
 				return;
 			}

@@ -1,5 +1,5 @@
 import { _status, game, get, lib, ui } from "noname";
-import { ambushes, grainCards, phaseOf, tianxiangGiving, tianxiangHistory, tianxiangPending, tianxiangRecipientId } from "./runtime";
+import { ambushes, grainCount, phaseOf, tianxiangGiving, tianxiangHistory, tianxiangPending, tianxiangRecipientId } from "./runtime";
 
 // 仅在埋牌时记录当时已知的颜色；以后只按标记实例查记忆，绝不读取背面实体牌。
 const ambushMemory = new WeakMap<object, string>();
@@ -127,7 +127,7 @@ export function damageValue(observer: Player, target: Player, source?: Player, c
 		if (target.hasSkill("xxtp_ganglie") && source && source !== target) {
 			value -= relation(observer, source) * actual * 0.9 * (relation(observer, target) * relation(observer, source) < 0 ? 1 : 0.1);
 		}
-		if (target.hasSkill("xxtp_yongsi") && source && source !== target && grainCards(target).length) {
+		if (target.hasSkill("xxtp_yongsi") && source && source !== target && grainCount(target)) {
 			value += drawValue(observer, source) - drawValue(observer, target) * 0.3;
 		}
 		if (follow && source && source !== target && (source.hasSkill("xxtp_yaowu") || target.hasSkill("xxtp_yaowu"))) {
@@ -463,7 +463,7 @@ export function shizhanValue(player: Player, target: Player): number {
 }
 
 export function levyCheck(event: GameEvent, player: Player): boolean {
-	const g = grainCards(player).length;
+	const g = grainCount(player);
 	const f = new Set(game.filterPlayer().map(current => current.group)).size;
 	const denial = event.numFixed || event.player.hasSkill("xxtp_xunxun") ? 0.2 : 1;
 	let score = -relation(player, event.player) * denial + (g < 2 ? 0.7 : 0.15);

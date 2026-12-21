@@ -1,5 +1,6 @@
 import { _status, game, get, lib, ui } from "noname";
-import { ambushes, clearAmbushes, recoveries } from "./runtime";
+import { ambushes, clearAmbushes, recoveries, unmarkAmbush } from "./runtime";
+import { capturePublicState, syncPublicStorage } from "./online";
 import * as xai from "./ai";
 import { playVoice } from "./audio";
 
@@ -36,14 +37,20 @@ export const shuSkills: Record<string, any> = {
 		},
 		async content(event, trigger, player) {
 			player.awakenSkill("xxtp_danxin");
+			syncPublicStorage(player, "xxtp_danxin");
 			await player.gainMaxHp(1);
-			const result = await player.chooseControl({ controls: ["回复体力", "摸两张牌"], prompt: "丹心：回复1点体力或摸两张牌", ai: () => (player.isDamaged() && (player.hp <= 2 || -xai.loseHpValue(player, player) > xai.drawValue(player, player, 2)) ? 0 : 1) }).forResult();
+			const choice = player.isDamaged() && (player.hp <= 2 || -xai.loseHpValue(player, player) > xai.drawValue(player, player, 2)) ? 0 : 1;
+			const result = await player
+				.chooseControl({ controls: ["回复体力", "摸两张牌"], prompt: "丹心：回复1点体力或摸两张牌", ai: () => get.event().xxtp_choice })
+				.set("xxtp_choice", choice)
+				.forResult();
 			if (result.index === 0) {
 				await player.recover(1);
 			} else {
 				await player.draw(2);
 			}
 			await player.changeSkills(["xxtp_mashu", "xxtp_wusheng"], ["xxtp_yijue"]);
+			capturePublicState();
 			playVoice(player, "guanyu", "danxin_awaken", event);
 		},
 	},
@@ -119,16 +126,23 @@ export const shuSkills: Record<string, any> = {
 						position: "h",
 						selectCard: 1,
 						filterCard: true,
-						filterTarget: (card, owner, target) => owner !== target && !ambushes.has(target),
-						ai1: card => Math.max(-1, ...game.filterPlayer(target => target !== player && !ambushes.has(target)).map(target => xai.ambushTarget(player, target))) * 3 - xai.cardCost(card, player),
-						ai2: target => xai.ambushTarget(player, target),
+						filterTarget: (card, owner, target) => owner !== target && !target.storage.xxtp_qianxi_mark,
+						ai1(card) {
+							const owner = get.event().player;
+							const ai = lib.skill.xxtp_rules.xxtpAI;
+							return Math.max(-1, ...game.filterPlayer(target => target !== owner && !target.storage.xxtp_qianxi_mark).map(target => ai.ambushTarget(owner, target))) * 3 - ai.cardCost(card, owner);
+						},
+						ai2: target => lib.skill.xxtp_rules.xxtpAI.ambushTarget(get.event().player, target),
 					})
 					.forResult();
-				if (!result.bool) {
+				if (!result.bool || result.targets?.length !== 1 || result.cards?.length !== 1) {
 					break;
 				}
 				const target = result.targets[0];
 				const card = result.cards[0];
+				if (!player.getCards("h").includes(card) || target === player || !target.isIn() || ambushes.has(target)) {
+					continue;
+				}
 				const color = get.color(card, false);
 				await player.lose({ cards: [card], position: ui.special, toStorage: true, visible: false });
 				// 失牌触发结算后再次检查目标，不能把标记留在死亡角色身上。
@@ -139,7 +153,10 @@ export const shuSkills: Record<string, any> = {
 				const entry = { owner: player, card };
 				ambushes.set(target, entry);
 				xai.rememberAmbush(entry, color || "");
+				target.storage.xxtp_qianxi_mark = true;
+				syncPublicStorage(target, "xxtp_qianxi_mark");
 				target.markSkill("xxtp_qianxi_mark");
+				capturePublicState();
 				playVoice(player, "madai", "qianxi_set", event);
 			}
 		},
@@ -159,7 +176,7 @@ export const shuSkills: Record<string, any> = {
 				return;
 			}
 			ambushes.delete(target);
-			target.unmarkSkill("xxtp_qianxi_mark");
+			unmarkAmbush(target);
 			await player.showCards([entry.card], "潜袭");
 			const color = get.color(trigger.card, target);
 			const same = get.color(entry.card, false) === color;
@@ -168,6 +185,7 @@ export const shuSkills: Record<string, any> = {
 			if (same) {
 				target.addTempSkill("xxtp_qianxi_block", "phaseAfter");
 				target.markAuto("xxtp_qianxi_block", [color]);
+				capturePublicState();
 				if (trigger.name === "useCard") {
 					trigger.all_excluded = true;
 					trigger.excluded.addArray(trigger.targets);
@@ -197,7 +215,7 @@ export const shuSkills: Record<string, any> = {
 				return;
 			}
 			ambushes.delete(trigger.player);
-			trigger.player.unmarkSkill("xxtp_qianxi_mark");
+			unmarkAmbush(trigger.player);
 			await game.cardsDiscard([entry.card]);
 			await player.draw(2);
 			playVoice(player, "madai", "qianxi_heal", event);

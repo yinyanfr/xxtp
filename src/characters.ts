@@ -59,8 +59,9 @@ export function registerCharacterReplacements(): void {
 }
 
 /** 创建独立的武将包配置，避免引擎注册时改动原始定义。 */
-export function createCharacterPack(): NonNullable<PackageData["character"]> {
+export function createCharacterPack(): NonNullable<PackageData["character"]> & { connect: boolean } {
 	return {
+		connect: true,
 		character: Object.fromEntries(
 			characterDefinitions.map(({ id, sex, group, hp, skills, portrait, names }) => [
 				id,

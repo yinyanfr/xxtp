@@ -5,6 +5,8 @@ import { createSkillPack, dynamicTranslate } from "./skills";
 import portraitStyles from "./portraits.css?inline";
 import { registerLuanwu } from "./runtime";
 import { audioFiles, installVoicePlayback } from "./audio";
+import { installReconnect } from "./online";
+import * as skillAI from "./ai";
 
 export const type = "extension";
 
@@ -13,8 +15,10 @@ export default function (): importExtensionConfig {
 		name: info.name,
 		key: "xxtp",
 		editable: false,
+		// 联机改造尚在验收中，完整验证通过后才开放入口。
 		connect: false,
 		content() {
+			installReconnect();
 			installVoicePlayback();
 			Object.assign(lib.dynamicTranslate, dynamicTranslate);
 			// 录像先恢复定义和显示文本，后续 storage/markSkill 帧只恢复状态，不重新授权。
@@ -26,8 +30,9 @@ export default function (): importExtensionConfig {
 		},
 		arenaReady() {
 			registerCharacterReplacements();
+			lib.skill.xxtp_rules.xxtpAI = skillAI;
 			// content 执行时 package.skill 尚未装载，须等技能注册后再安装全局规则。
-			for (const skill of ["xxtp_rules", "xxtp_qianxi_recycle", "xxtp_duliang_reduce", "xxtp_voice_cards"]) {
+			for (const skill of ["xxtp_rules", "xxtp_qianxi_recycle", "xxtp_duliang_reduce", "xxtp_voice_cards", "xxtp_online_state"]) {
 				game.addGlobalSkill(skill);
 			}
 		},

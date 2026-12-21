@@ -1,5 +1,6 @@
 import { game, get, lib } from "noname";
-import { clearGrain, deferXiongsuan, grain, grainCards, luanwuAvailable } from "./runtime";
+import { clearGrain, deferXiongsuan, grain, grainCards, grainCount, luanwuAvailable, syncGrain } from "./runtime";
+import { capturePublicState, syncPublicStorage } from "./online";
 import * as xai from "./ai";
 import { playVoice } from "./audio";
 
@@ -62,7 +63,7 @@ export const qunSkills: Record<string, any> = {
 		filter: (event, player) => event.player !== player,
 		check: (event, player) => xai.levyCheck(event, player),
 		marktext: "粮",
-		intro: { content: (storage, player) => `共有${grainCards(player).length}张背面朝上的“粮”（不可查看）` },
+		intro: { content: (storage, player) => `共有${grainCount(player)}张背面朝上的“粮”（不可查看）` },
 		onremove: clearGrain,
 		async content(event, trigger, player) {
 			// Begin1 即取得粮；通常摸牌数到 Begin2 扣除，之后替换摸牌不追回粮。
@@ -75,7 +76,9 @@ export const qunSkills: Record<string, any> = {
 				return;
 			}
 			grain.set(player, grainCards(player).concat(cards));
+			syncGrain(player);
 			player.markSkill("xxtp_duliang");
+			capturePublicState();
 		},
 	},
 	xxtp_duliang_reduce: {
@@ -114,6 +117,7 @@ export const qunSkills: Record<string, any> = {
 			const cards = grainCards(player);
 			const card = cards.randomGet();
 			cards.splice(cards.indexOf(card), 1);
+			syncGrain(player);
 			player.markSkill("xxtp_duliang");
 			const gaining = trigger.source.gain({ cards: [card], animate: "draw" });
 			await gaining;
@@ -130,14 +134,18 @@ export const qunSkills: Record<string, any> = {
 		async content(event, trigger, player) {
 			const x = factions();
 			player.awakenSkill("xxtp_chengdi");
+			syncPublicStorage(player, "xxtp_chengdi");
 			const cards = grainCards(player).slice();
 			grain.delete(player);
+			syncGrain(player);
 			player.unmarkSkill("xxtp_duliang");
+			capturePublicState();
 			await player.gain({ cards, animate: "draw" });
 			await player.changeSkills([], ["xxtp_duliang", "xxtp_yongsi"]);
 			await player.gainMaxHp(x);
 			await player.recover(x);
 			player.addSkill("xxtp_benghuai");
+			capturePublicState();
 			playVoice(player, "yuanshu", "chengdi_awaken", event);
 		},
 	},
@@ -146,7 +154,11 @@ export const qunSkills: Record<string, any> = {
 		forced: true,
 		filter: (event, player) => game.hasPlayer(target => target.hp < player.hp),
 		async content(event, trigger, player) {
-			const result = await player.chooseControl({ controls: ["失去体力", "减少体力上限"], prompt: "崩坏：失去1点体力或减少1点体力上限", ai: () => (player.maxHp > player.hp && (player.hp <= 2 || player.maxHp - player.hp >= 2) ? 1 : 0) }).forResult();
+			const choice = player.maxHp > player.hp && (player.hp <= 2 || player.maxHp - player.hp >= 2) ? 1 : 0;
+			const result = await player
+				.chooseControl({ controls: ["失去体力", "减少体力上限"], prompt: "崩坏：失去1点体力或减少1点体力上限", ai: () => get.event().xxtp_choice })
+				.set("xxtp_choice", choice)
+				.forResult();
 			playVoice(player, "yuanshu", "benghuai_common", event);
 			if (result.index === 0) {
 				await player.loseHp(1);
@@ -160,9 +172,10 @@ export const qunSkills: Record<string, any> = {
 		limited: true,
 		direct: true,
 		async content(event, trigger, player) {
-			const result = await player.chooseTarget({ prompt: "狼袭：对一名其他角色造成2点伤害", filterTarget: lib.filter.notMe, ai: target => xai.langxiValue(player, target) }).forResult();
-			if (result.bool) {
+			const result = await player.chooseTarget({ prompt: "狼袭：对一名其他角色造成2点伤害", filterTarget: lib.filter.notMe, ai: target => lib.skill.xxtp_rules.xxtpAI.langxiValue(get.event().player, target) }).forResult();
+			if (result.bool && result.targets?.[0]?.isIn() && result.targets[0] !== player) {
 				player.awakenSkill("xxtp_langxi");
+				syncPublicStorage(player, "xxtp_langxi");
 				player.logSkill("xxtp_langxi", result.targets);
 				playVoice(player, "lijue_guosi", "langxi_common", event);
 				await result.targets[0].damage({ source: player, num: 2, nocard: true });
@@ -176,6 +189,7 @@ export const qunSkills: Record<string, any> = {
 		async content(event, trigger, player) {
 			const target = event.target;
 			player.awakenSkill("xxtp_xiongsuan");
+			syncPublicStorage(player, "xxtp_xiongsuan");
 			playVoice(player, "lijue_guosi", target === player ? "xiongsuan_self" : "xiongsuan_other", event);
 			await target.damage({ source: player, num: 1, nocard: true });
 			await player.draw(3);
@@ -185,11 +199,20 @@ export const qunSkills: Record<string, any> = {
 			const skills = usedLimited(target);
 			const controls = skills.length ? ["恢复限定技", "获得乱武"] : ["获得乱武"];
 			const reset = xai.deferredChoice(player, target, skills);
-			const result = await player.chooseControl({ controls, prompt: "凶算：选择本回合结束后的效果", ai: () => (reset ? "恢复限定技" : "获得乱武") }).forResult();
+			const result = await player
+				.chooseControl({ controls, prompt: "凶算：选择本回合结束后的效果", ai: () => get.event().xxtp_choice })
+				.set("xxtp_choice", reset ? "恢复限定技" : "获得乱武")
+				.forResult();
 			let skill: string | undefined;
 			if (result.control === "恢复限定技") {
-				const chosen = await player.chooseControl({ controls: skills, choiceList: skills.map(id => `${get.translation(id)}（${id}）`), prompt: "凶算：选择要恢复的限定技实例", ai: () => reset || skills[0] }).forResult();
+				const chosen = await player
+					.chooseControl({ controls: skills, choiceList: skills.map(id => `${get.translation(id)}（${id}）`), prompt: "凶算：选择要恢复的限定技实例", ai: () => get.event().xxtp_choice })
+					.set("xxtp_choice", reset || skills[0])
+					.forResult();
 				skill = chosen.control;
+				if (!skills.includes(skill!)) {
+					return;
+				}
 			}
 			deferXiongsuan(event, target, skill);
 			playVoice(player, "lijue_guosi", skill ? (target === player ? "xiongsuan_restore_self" : "xiongsuan_restore_other") : "xiongsuan_grant_luanwu", event);
@@ -214,7 +237,7 @@ export const qunSkills: Record<string, any> = {
 			}
 			// 在响应循环及第一个 await 前原子消费，过时按钮/重复调用也不能再次结算。
 			player.awakenSkill(id);
-			player.syncStorage(id);
+			syncPublicStorage(player, id);
 			game.log(player, "消耗了〖乱武〗实例", `#g${id}`);
 			for (const target of game.filterPlayer(current => current !== player).sortBySeat(player)) {
 				if (!target.isIn()) {
@@ -233,7 +256,11 @@ export const qunSkills: Record<string, any> = {
 							const distance = get.distance(owner, current);
 							return !game.hasPlayer(other => other !== owner && get.distance(owner, other) < distance);
 						},
-						ai2: current => xai.damageValue(target, current, target) - 0.7 - xai.loseHpValue(target, target),
+						ai2(current) {
+							const owner = get.event().player;
+							const ai = lib.skill.xxtp_rules.xxtpAI;
+							return ai.damageValue(owner, current, owner) - 0.7 - ai.loseHpValue(owner, owner);
+						},
 					})
 					.set("addCount", false)
 					.forResult();
