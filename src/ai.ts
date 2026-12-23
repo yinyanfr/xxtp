@@ -196,6 +196,156 @@ function tianxiangProtection(observer: Player, target: Player): boolean {
 	return observer === target ? target.hasCard(card => get.suit(card, target) === "heart" && lib.filter.cardDiscardable(card, target), "he") : target.countCards("h") > 0 || target.getCards("e").some(card => get.suit(card, target) === "heart");
 }
 
+const HUAXIONG_PRESSURE_HP = 4;
+const HUAXIONG_PRESSURE_PER_HP = 0.9;
+const HUAXIONG_PRESSURE_PROGRESS_CAP = 2;
+const HUAXIONG_RECOVERY_PER_HP = 0.3;
+const HUAXIONG_RESCUE_THREAT = 0.45;
+const HUAXIONG_HEAL_THREAT_CAP = 1.8;
+
+function pressureDistance(hp: number): number {
+	return Math.max(0, hp - HUAXIONG_PRESSURE_HP);
+}
+
+function opposingConfidence(observer: Player, target: Player): number {
+	if (observer === target || !target.isIn() || !target.hasSkill("xxtp_yaowu")) {
+		return 0;
+	}
+	const side = relation(observer, target);
+	const knownSide = target === game.zhu || target.identityShown;
+	if (side < 0) {
+		return clamp(-side, 0, 1);
+	}
+	// 已亮明的内奸仍是中长期对手；保留有限警惕，但不按当前死敌满额处理。
+	if (target.identityShown && target.identity === "nei" && observer.identity !== "nei") {
+		return game.filterPlayer().length <= 3 ? 0.7 : 0.35;
+	}
+	// 尚未公开且证据不足时保留小幅警惕；已公开或关系已经明确为友方则不施加压血权重。
+	return knownSide ? 0 : clamp(0.25 - Math.abs(side), 0, 0.25);
+}
+
+function pressureSafetyScale(source: Player, recoil: number): number {
+	if (!source.isIn() || source.hp <= 0) {
+		return 0;
+	}
+	const remaining = source.hp - recoil;
+	if (remaining <= 0) {
+		return 0;
+	}
+	return remaining === 1 ? 0.35 : remaining === 2 ? 0.7 : 1;
+}
+
+function pressureGain(observer: Player, target: Player, beforeHp: number, afterHp: number, source: Player, recoil = 0): number {
+	const confidence = opposingConfidence(observer, target);
+	if (!confidence || afterHp >= beforeHp) {
+		return 0;
+	}
+	const progress = pressureDistance(beforeHp) - pressureDistance(afterHp);
+	if (progress <= 0) {
+		return 0;
+	}
+	return Math.min(progress, HUAXIONG_PRESSURE_PROGRESS_CAP) * HUAXIONG_PRESSURE_PER_HP * confidence * pressureSafetyScale(source, recoil);
+}
+
+/**
+ * 估算一次伤害后华雄及耀武追加伤害的预期结果。只使用公开能力、当前体力与估测，
+ * 不读取他人暗牌、隐藏身份或未来牌堆，也不执行真实结算。
+ */
+function huaxiongDamageProjection(observer: Player, target: Player, source: Player, count = 1): { hp: number; recoil: number } {
+	let actual = Math.max(0, count - (target.hujia || 0));
+	if (actual <= 0) {
+		return { hp: target.hp, recoil: 0 };
+	}
+	if (tianxiangProtection(observer, target)) {
+		actual *= 0.55;
+	}
+	// 清俭只接替大于1点的伤害；按公开技能与血线保守折算，不假设必然触发。
+	const guarded = count > 1 && game.hasPlayer(current => current !== target && current !== source && current.isIn() && current.hasSkill("xxtp_qingjian_guard") && current.hp > actual && relation(observer, current) * relation(observer, target) > 0.15);
+	if (guarded) {
+		actual *= 0.6;
+	}
+	let hp = Math.max(0, target.hp - actual);
+	let recoil = 0;
+	if (hp > 0 && source !== target && source.isIn()) {
+		if (source.hp > hp) {
+			const armor = Math.max(0, (target.hujia || 0) - count);
+			let extra = Math.max(0, 1 - armor);
+			if (tianxiangProtection(observer, target)) {
+				extra *= 0.55;
+			}
+			hp = Math.max(0, hp - extra);
+		} else if (source.hp < hp) {
+			let damage = Math.max(0, 1 - (source.hujia || 0));
+			if (tianxiangProtection(observer, source)) {
+				damage *= 0.55;
+			}
+			recoil = damage;
+		}
+	}
+	return { hp, recoil };
+}
+
+/** 一次伤害行动对非己方华雄的跨回合压制收益；不包含即时伤害或耀武反伤。 */
+export function huaxiongDamagePressure(observer: Player, target: Player, source: Player = observer, count = 1, nature?: string): number {
+	const canChain = !!(nature && target.isLinked());
+	if (!target.hasSkill("xxtp_yaowu") && !canChain) {
+		return 0;
+	}
+	const visited = new Set<Player>();
+	let value = 0;
+	const visit = (current: Player, linked: boolean) => {
+		if (visited.has(current)) {
+			return;
+		}
+		visited.add(current);
+		if (current.hasSkill("xxtp_yaowu")) {
+			const projection = huaxiongDamageProjection(observer, current, source, count);
+			value += pressureGain(observer, current, current.hp, projection.hp, source, projection.recoil);
+		}
+		if (!linked || !nature || !current.isLinked()) {
+			return;
+		}
+		for (const other of game.filterPlayer(player => player !== current && player.isLinked())) {
+			visit(other, false);
+		}
+	};
+	visit(target, true);
+	return value;
+}
+
+/** 合法体力流失对华雄的压制收益；不触发、不假设触发耀武。 */
+export function huaxiongLoseHpPressure(observer: Player, target: Player, source: Player = observer, count = 1): number {
+	if (!target.hasSkill("xxtp_yaowu") || count <= 0) {
+		return 0;
+	}
+	return pressureGain(observer, target, target.hp, Math.max(0, target.hp - count), source);
+}
+
+/**
+ * 对非己方华雄治疗会重建其高体力优势；4点以下另按恢复进度与濒死救援计重建风险。
+ * 不禁止救援，只抵消额外的长期收益，并与“压至4血”进度分开计算。
+ */
+export function huaxiongHealPressure(observer: Player, target: Player, source: Player = observer, count = 1): number {
+	if (!target.hasSkill("xxtp_yaowu") || count <= 0 || target.hp >= target.maxHp) {
+		return 0;
+	}
+	const after = Math.min(target.maxHp, target.hp + count);
+	const restored = pressureDistance(after) - pressureDistance(target.hp);
+	const lowBefore = clamp(target.hp, 0, HUAXIONG_PRESSURE_HP);
+	const lowAfter = clamp(after, 0, HUAXIONG_PRESSURE_HP);
+	let threat = Math.max(0, lowAfter - lowBefore) * HUAXIONG_RECOVERY_PER_HP;
+	if (target.hp <= 0 && after > 0) {
+		threat += HUAXIONG_RESCUE_THREAT;
+	}
+	threat += Math.min(restored, HUAXIONG_PRESSURE_PROGRESS_CAP) * HUAXIONG_PRESSURE_PER_HP;
+	return Math.min(threat, HUAXIONG_HEAL_THREAT_CAP) * opposingConfidence(observer, target);
+}
+
+/** 在行动外层合并即时伤害与一次专项压制收益；不要嵌入递归的 damageValue。 */
+export function damageActionValue(observer: Player, target: Player, source: Player = observer, count = 1, nature?: string, follow = true): number {
+	return damageValue(observer, target, source, count, nature, follow) + huaxiongDamagePressure(observer, target, source, count, nature);
+}
+
 /** 响应量只对本人读取手牌；他人按牌数和公开转换能力估计。 */
 export function shaCount(observer: Player, target: Player): number {
 	if (observer === target) {
@@ -240,7 +390,7 @@ export function wangxiChoice(player: Player, target: Player): number {
 }
 
 export function ganglieChoice(player: Player, source: Player, controls: string[]): string {
-	const scores = controls.map(control => (control === "造成伤害" ? damageValue(player, source, player) : control === "弃置牌" ? discardValue(player, source) : 0));
+	const scores = controls.map(control => (control === "造成伤害" ? damageActionValue(player, source, player) : control === "弃置牌" ? discardValue(player, source) : 0));
 	return Math.max(...scores) > 0 ? controls[bestIndex(scores)] : "cancel2";
 }
 
@@ -282,6 +432,7 @@ export function luoyiScore(player: Player, target: Player, victim: Player, card?
 		if (duel && !(hand && equip)) {
 			value += (1 - hit) * damageValue(player, player, target);
 		}
+		value += hit * huaxiongDamagePressure(player, target, player);
 	}
 	if (hand && equip) {
 		value += Math.max(0, damageValue(player, target, player)) * 0.35;
@@ -329,7 +480,7 @@ export function drinkScore(player: Player): number {
 	if (player.hasSkill("jiu") || player.countCards("h") < 2) {
 		return 0;
 	}
-	const attack = Math.max(0, ...game.filterPlayer(target => target !== player && player.canUse({ name: "sha", isCard: true }, target)).map(target => damageValue(player, target, player)));
+	const attack = Math.max(0, ...game.filterPlayer(target => target !== player && player.canUse({ name: "sha", isCard: true }, target)).map(target => damageValue(player, target, player) + huaxiongDamagePressure(player, target, player, 2)));
 	const urgentOther = player.getCards("h").some(card => (get.name(card, player) === "tao" && player.isDamaged()) || ["guohe", "shunshou"].includes(get.name(card, player) || ""));
 	return attack - (urgentOther ? 2 : 0.5);
 }
@@ -508,7 +659,7 @@ export function shizhanValue(player: Player, target: Player): number {
 	const other = shaCount(player, target);
 	// 华雄先响应；允许接受一次有利的伤害，而不虚构必胜决斗。
 	const win = own > 0 ? clamp(0.4 + (own - other) * 0.2, 0.05, 0.9) : 0;
-	return win * damageValue(player, target, player) + (1 - win) * damageValue(player, player, target) - Math.min(own, other + 1) * 0.45;
+	return win * damageActionValue(player, target, player) + (1 - win) * damageValue(player, player, target) - Math.min(own, other + 1) * 0.45;
 }
 
 export function levyCheck(event: GameEvent, player: Player): boolean {
@@ -587,7 +738,7 @@ export function langxiValue(player: Player, target: Player): number {
 	const kill = deathEstimate(player, target, 2);
 	const awakening = target.getSkills(null, false, false).some(id => lib.skill[id]?.juexingji && !target.awakenedSkills.includes(id));
 	const counter = relation(player, target) < 0 && awakening && target.hp > 2 ? 0.7 : 0;
-	return damageValue(player, target, player, 2) * (target.hp <= 2 ? 0.25 + 0.75 * kill : 1) - counter - 1.8;
+	return damageActionValue(player, target, player, 2) * (target.hp <= 2 ? 0.25 + 0.75 * kill : 1) - counter - 1.8;
 }
 
 /** 凶算先比较保留、长期资源与死亡/存活两路径；摸牌后仍重新选择具体分支。 */
@@ -632,7 +783,7 @@ export function xiongsuanValue(player: Player, target: Player): number {
 	if (player.getCards("h").some(card => ["sha", "juedou", "huogong"].includes(get.name(card, player) || "") && player.canUse(card, target))) {
 		cheaper = 2.5;
 	}
-	return kill * death + (1 - kill) * survival + draw - reserve - cheaper - (emergency ? 0 : 1);
+	return kill * death + (1 - kill) * survival + draw - reserve - cheaper - (emergency ? 0 : 1) + huaxiongDamagePressure(player, target, player);
 }
 
 /** 乱武局部期望：最近目标按每名被要求者自己的关系选择，拒绝则纯失血。 */
@@ -644,12 +795,13 @@ export function luanwuValue(player: Player): number {
 		const nearest = others.filter(current => get.distance(actor, current) === distance && actor.canUse({ name: "sha", isCard: true }, current, false));
 		// 预测他人行动时仍站在当前决策者的信息集内，绝不把 actor 的暗身份当作已知。
 		const alignment = relation(player, actor);
-		const preference = (target: Player) => damageValue(player, target, actor) * alignment;
+		const harm = (target: Player) => damageValue(player, target, actor) + huaxiongDamagePressure(player, target, actor);
+		const preference = (target: Player) => harm(target) * alignment;
 		const preferred = nearest.sort((a, b) => preference(b) - preference(a))[0];
 		const available = clamp(shaCount(player, actor), 0, 1);
 		const personalRisk = actor.hp <= 1 ? 9 : actor.hp === 2 ? 3.2 : 1.4;
 		const willing = preferred && preference(preferred) - 0.7 > -personalRisk;
-		value += willing ? available * damageValue(player, preferred, actor) * 0.65 + (1 - available) * loseHpValue(player, actor) : loseHpValue(player, actor);
+		value += willing ? available * harm(preferred) * 0.65 + (1 - available) * loseHpValue(player, actor) : loseHpValue(player, actor);
 	}
 	return value - 1.5;
 }
@@ -693,11 +845,36 @@ export function installSkillAI(skills: Record<string, any>): void {
 			threaten: (player: Player, target: Player) => (target.hp > 3 ? 1.5 : 0.8),
 			effect: {
 				target(card: Card, source: Player, target: Player) {
-					if (get.tag(card, "damage") && source && source !== target && target.hp > 1) {
+					if (!source || !target || source === target || !target.hasSkill("xxtp_yaowu")) {
+						return;
+					}
+					let multiplier = 1;
+					let applied = false;
+					if (get.tag(card, "damage") && target.hp > 1) {
 						const base = Math.abs(loseHpValue(target, target));
 						const actual = Math.max(0, 1 - (target.hujia || 0));
-						return clamp(1 - yaowuFollowValue(target, target, source, actual) / Math.max(1, base), 0.3, 2.2);
+						multiplier = clamp(1 - yaowuFollowValue(target, target, source, actual) / Math.max(1, base), 0.3, 2.2);
+						applied = true;
 					}
+					let adjustment = 0;
+					const damageTag = get.tag(card, "damage");
+					const loseHpTag = get.tag(card, "loseHp");
+					const recoverTag = get.tag(card, "recover");
+					if (damageTag) {
+						const count = Number(damageTag);
+						adjustment -= huaxiongDamagePressure(source, target, source, Number.isFinite(count) && count > 0 ? count : 1);
+					} else if (loseHpTag) {
+						const count = Number(loseHpTag);
+						adjustment -= huaxiongLoseHpPressure(source, target, source, Number.isFinite(count) && count > 0 ? count : 1);
+					} else if (recoverTag && target.isDamaged()) {
+						const count = Number(recoverTag);
+						// 治疗在目标价值中为正；重建高体力威胁会进一步降低敌对行动者的效用。
+						adjustment += huaxiongHealPressure(source, target, source, Number.isFinite(count) && count > 0 ? count : 1);
+					}
+					if (!applied && adjustment === 0) {
+						return;
+					}
+					return [multiplier, adjustment];
 				},
 			},
 		},

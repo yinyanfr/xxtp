@@ -259,7 +259,7 @@ export const qunSkills: Record<string, any> = {
 						ai2(current) {
 							const owner = get.event().player;
 							const ai = lib.skill.xxtp_rules.xxtpAI;
-							return ai.damageValue(owner, current, owner) - 0.7 - ai.loseHpValue(owner, owner);
+							return ai.damageActionValue(owner, current, owner) - 0.7 - ai.loseHpValue(owner, owner);
 						},
 					})
 					.set("addCount", false)
