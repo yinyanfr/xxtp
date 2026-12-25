@@ -493,9 +493,121 @@ export function drinkScore(player: Player): number {
 	return attack - (urgentOther ? 2 : 0.5);
 }
 
-export function ambushTarget(player: Player, target: Player): number {
+const AMBUSH_TARGET_SCALE = 3;
+const AMBUSH_ALLY_HEAL_SCALE = 0.45;
+const AMBUSH_HEAL_OPTION_CAP = 0.6;
+const AMBUSH_LETHAL_DISCOUNT = 0.75;
+const AMBUSH_WOUNDED_DISCOUNT = 0.9;
+
+/** 内奸只按公开身份与可见体力/手牌/装备评估阵营强弱，不用隐藏身份。 */
+function neiPublicBalance(player: Player): number {
+	let royal = 0;
+	let rebel = 0;
+	let known = 0;
+	for (const current of game.filterPlayer()) {
+		if (current === player) {
+			continue;
+		}
+		const side = current === game.zhu || (current.identityShown && ["zhu", "zhong"].includes(current.identity)) ? 1 : current.identityShown && current.identity === "fan" ? -1 : 0;
+		if (!side) {
+			continue;
+		}
+		known++;
+		const strength = Math.max(0, current.hp) + Math.min(6, current.countCards("h")) * 0.35 + Math.min(3, current.countCards("e")) * 0.4;
+		if (side > 0) {
+			royal += strength;
+		} else {
+			rebel += strength;
+		}
+	}
+	const confidence = clamp(0.3 + known * 0.14, 0.3, 1);
+	return clamp((royal - rebel) / 6, -0.8, 0.8) * confidence;
+}
+
+/**
+ * 潜袭目标价值；基础关系之外只使用公开手牌/装备数量、体力与公开身份。
+ * 对非己方且无明确收益的已受伤角色不再给出通用正分。
+ */
+export function ambushTargetValue(player: Player, target: Player): number {
+	if (!player || !target || player === target || !target.isIn()) {
+		return -1;
+	}
 	const enemy = -relation(player, target);
-	return enemy > 0 ? enemy * (1.4 + Math.min(4, target.countCards("h")) * 0.2) : target.isDamaged() ? 0.6 : -1;
+	const response = 1.4 + Math.min(4, target.countCards("h")) * 0.2 + Math.min(2, target.countCards("e")) * 0.06;
+	const wounded = target.isDamaged() ? 0.08 : 0;
+	if (player.identity === "nei" && target === game.zhu && game.players.length > 2) {
+		const pressure = neiPublicBalance(player);
+		if (pressure <= 0.05) {
+			return -1;
+		}
+		return pressure * response + wounded;
+	}
+	if (enemy > 0) {
+		return enemy * response + wounded;
+	}
+	const side = relation(player, target);
+	// 仅明确友方且已受伤时保留潜在回血联动价值；一般友方/身份不明目标不布伏。
+	return side > 0.25 && target.isDamaged() ? side * AMBUSH_ALLY_HEAL_SCALE : -1;
+}
+
+/** 兼容旧调用名称；新决策统一通过 ambushPlanValue 使用同一套评分。 */
+export function ambushTarget(player: Player, target: Player): number {
+	return ambushTargetValue(player, target);
+}
+
+/**
+ * 埋牌的实际承诺成本：埋下的牌进入专用区，不按“可回收原牌”折价。
+ * 自身关键桃闪、较低血线及第二张牌导致的空手风险会提高承诺成本。
+ */
+export function ambushCardCommitment(player: Player, card: Card, target?: Player): number {
+	if (!player || !card) {
+		return -1;
+	}
+	let cost = cardCost(card, player);
+	const name = get.name(card, player);
+	const remaining = Math.max(0, player.countCards("h") - 1);
+	const savers = player.getCards("h").filter(current => ["tao", "shan"].includes(get.name(current, player) || "")).length;
+	if ((name === "tao" || name === "shan") && player.hp <= 2 && savers <= 1) {
+		cost += 2;
+	} else if (name === "wuxie" && remaining <= 1 && relation(player, target || player) < -0.3) {
+		cost += 0.8;
+	}
+	if (remaining <= 1) {
+		cost += 1.4;
+	} else if (remaining <= 2 && player.hp <= 2) {
+		cost += 0.5;
+	}
+	return cost;
+}
+
+export interface AmbushPlanState {
+	placed?: number;
+}
+
+/**
+ * 联合比较本张牌与目标的期望收益和承诺成本；每次选择后牌与手牌量都会变化，
+ * 因此第二张牌会按第一张已投入后的剩余资源重新计算边际收益。
+ */
+export function ambushPlanValue(player: Player, target: Player, card: Card, state: AmbushPlanState = {}): number {
+	if (!player || !target || !card || !target.isIn() || target === player) {
+		return 0;
+	}
+	const value = ambushTargetValue(player, target);
+	if (value <= 0) {
+		return value;
+	}
+	const risk = target.hp <= 1 ? AMBUSH_LETHAL_DISCOUNT : target.hp <= 2 ? AMBUSH_WOUNDED_DISCOUNT : 1;
+	let plan = value * AMBUSH_TARGET_SCALE * risk;
+	// 回血会消耗标记；只计入一次有界摸牌补偿，不把必然回血或同回合摸两张当作已知结果。
+	if (target.isDamaged()) {
+		const ally = relation(player, target) > 0.25;
+		plan += Math.min(AMBUSH_HEAL_OPTION_CAP, drawValue(player, player, 1) * 0.3) * (ally ? 0.5 : 1);
+	}
+	plan -= ambushCardCommitment(player, card, target);
+	if ((state.placed ?? 0) > 0 && player.countCards("h") <= 2) {
+		plan -= 0.2;
+	}
+	return plan;
 }
 
 export function ambushCheck(event: GameEvent, player: Player): boolean {

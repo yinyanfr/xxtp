@@ -129,11 +129,29 @@ export const shuSkills: Record<string, any> = {
 						filterTarget: (card, owner, target) => owner !== target && !target.storage.xxtp_qianxi_mark,
 						ai1(card) {
 							const owner = get.event().player;
+							if (!owner || !card) {
+								return -1;
+							}
 							const ai = lib.skill.xxtp_rules.xxtpAI;
-							return Math.max(-1, ...game.filterPlayer(target => target !== owner && !target.storage.xxtp_qianxi_mark).map(target => ai.ambushTarget(owner, target))) * 3 - ai.cardCost(card, owner);
+							const state = { placed: get.event().xxtp_ambush_index || 0 };
+							const scores = game.filterPlayer(target => target !== owner && !target.storage.xxtp_qianxi_mark).map(target => ai.ambushPlanValue(owner, target, card, state));
+							return Math.max(-1, ...scores);
 						},
-						ai2: target => lib.skill.xxtp_rules.xxtpAI.ambushTarget(get.event().player, target),
+						ai2(target) {
+							const owner = get.event().player;
+							if (!owner || !target || !target.isIn()) {
+								return 0;
+							}
+							const ai = lib.skill.xxtp_rules.xxtpAI;
+							const card = ui.selected.cards[0];
+							const state = { placed: get.event().xxtp_ambush_index || 0 };
+							if (!card) {
+								return ai.ambushTargetValue(owner, target);
+							}
+							return ai.ambushPlanValue(owner, target, card, state);
+						},
 					})
+					.set("xxtp_ambush_index", i)
 					.forResult();
 				if (!result.bool || result.targets?.length !== 1 || result.cards?.length !== 1) {
 					break;
