@@ -525,6 +525,20 @@ function neiPublicBalance(player: Player): number {
 }
 
 /**
+ * 潜袭部署与兑现共用的战略关系；内奸对主公按最新公开局势判断，
+ * 避免部署时压低主公、兑现时又按默认关系拒绝封锁。
+ */
+function ambushRelation(player: Player, target: Player): number {
+	if (player.identity === "nei" && target === game.zhu && game.players.length > 2) {
+		const pressure = neiPublicBalance(player);
+		if (pressure > 0.05) {
+			return -pressure;
+		}
+	}
+	return relation(player, target);
+}
+
+/**
  * 潜袭目标价值；基础关系之外只使用公开手牌/装备数量、体力与公开身份。
  * 对非己方且无明确收益的已受伤角色不再给出通用正分。
  */
@@ -532,7 +546,6 @@ export function ambushTargetValue(player: Player, target: Player): number {
 	if (!player || !target || player === target || !target.isIn()) {
 		return -1;
 	}
-	const enemy = -relation(player, target);
 	const response = 1.4 + Math.min(4, target.countCards("h")) * 0.2 + Math.min(2, target.countCards("e")) * 0.06;
 	const wounded = target.isDamaged() ? 0.08 : 0;
 	if (player.identity === "nei" && target === game.zhu && game.players.length > 2) {
@@ -542,10 +555,11 @@ export function ambushTargetValue(player: Player, target: Player): number {
 		}
 		return pressure * response + wounded;
 	}
+	const side = ambushRelation(player, target);
+	const enemy = -side;
 	if (enemy > 0) {
 		return enemy * response + wounded;
 	}
-	const side = relation(player, target);
 	// 仅明确友方且已受伤时保留潜在回血联动价值；一般友方/身份不明目标不布伏。
 	return side > 0.25 && target.isDamaged() ? side * AMBUSH_ALLY_HEAL_SCALE : -1;
 }
@@ -569,7 +583,7 @@ export function ambushCardCommitment(player: Player, card: Card, target?: Player
 	const savers = player.getCards("h").filter(current => ["tao", "shan"].includes(get.name(current, player) || "")).length;
 	if ((name === "tao" || name === "shan") && player.hp <= 2 && savers <= 1) {
 		cost += 2;
-	} else if (name === "wuxie" && remaining <= 1 && relation(player, target || player) < -0.3) {
+	} else if (name === "wuxie" && remaining <= 1 && ambushRelation(player, target || player) < -0.3) {
 		cost += 0.8;
 	}
 	if (remaining <= 1) {
@@ -600,7 +614,7 @@ export function ambushPlanValue(player: Player, target: Player, card: Card, stat
 	let plan = value * AMBUSH_TARGET_SCALE * risk;
 	// 回血会消耗标记；只计入一次有界摸牌补偿，不把必然回血或同回合摸两张当作已知结果。
 	if (target.isDamaged()) {
-		const ally = relation(player, target) > 0.25;
+		const ally = ambushRelation(player, target) > 0.25;
 		plan += Math.min(AMBUSH_HEAL_OPTION_CAP, drawValue(player, player, 1) * 0.3) * (ally ? 0.5 : 1);
 	}
 	plan -= ambushCardCommitment(player, card, target);
@@ -618,24 +632,26 @@ export function ambushCheck(event: GameEvent, player: Player): boolean {
 	const color = ambushMemory.get(entry);
 	const same = color ? (color === get.color(event.card, event.player) ? 1 : 0) : 0.5;
 	const target = event.player;
+	const side = ambushRelation(player, target);
 	let cancel = 0;
 	if (["shan", "sha"].includes(event.card.name) && event.name === "respond") {
-		cancel = -relation(player, target) * (target.hp <= 1 ? 7 : 2);
+		cancel = -side * (target.hp <= 1 ? 7 : 2);
 	} else if (event.card.name === "tao") {
-		cancel = -(event.targets || [target]).reduce((sum, current) => sum + relation(player, current) * (current.hp <= 0 ? 9 : 2), 0);
+		cancel = -(event.targets || [target]).reduce((sum, current) => sum + ambushRelation(player, current) * (current.hp <= 0 ? 9 : 2), 0);
 	} else if (event.card.name === "shan") {
-		cancel = -relation(player, target) * (target.hp <= 1 ? 7 : 2);
+		cancel = -side * (target.hp <= 1 ? 7 : 2);
 	} else if (event.card.name === "wuxie") {
 		// 无懈链方向依赖上层 state，而不从暗牌或真实身份推断。
 		const parent = event.getParent("wuxie");
 		const defended = parent?.source;
-		cancel = defended ? -relation(player, defended) * (parent.state === false ? -1 : 1) * 2 : -relation(player, target);
+		cancel = defended ? -ambushRelation(player, defended) * (parent.state === false ? -1 : 1) * 2 : -side;
 	} else {
 		cancel = (event.targets || []).reduce((sum, current) => sum - damageValue(player, current, target), 0);
 	}
 	const recycle = (event.cards || []).reduce((sum, card) => sum + cardCost(card, player) / 5, 0);
-	const keep = relation(player, target) < 0 ? 1.1 : 0.5;
-	return same * (cancel - relation(player, target) * 0.6) + (1 - same) * recycle > keep;
+	// 强敌对目标才值得保留；仅小幅负关系应与部署时的新权重一致，避免永远不兑现。
+	const keep = side < -0.4 ? 1.1 : 0.5;
+	return same * (cancel - side * 0.6) + (1 - same) * recycle > keep;
 }
 
 export function ambushHeal(event: GameEvent, player: Player, ownTurn = _status.currentPhase === player): boolean {
@@ -645,7 +661,7 @@ export function ambushHeal(event: GameEvent, player: Player, ownTurn = _status.c
 	}
 	// 回合外只收回一张投入的资源；是否兑现应与保留伏牌的后续控制价值比较。
 	const gain = drawValue(player, player, ownTurn ? 2 : 1);
-	const side = relation(player, target);
+	const side = ambushRelation(player, target);
 	let keep = 1 + Math.min(4, target.countCards("h")) * 0.12;
 	if (side < -0.4) {
 		keep += 0.4;
