@@ -115,6 +115,10 @@ function projectedHpValue(observer: Player, target: Player, hp: number, count: n
  * 防伤、连环和伤害后技能仅作期望修正，不声称穷举其他扩展的所有结算。
  */
 export function damageValue(observer: Player, target: Player, source?: Player, count = 1, nature?: string, follow = true): number {
+	// 宿主会无参数调用目标评分函数探测选择；空目标按中性0处理。
+	if (!observer || !target) {
+		return 0;
+	}
 	const actual = Math.max(0, count - (target.hujia || 0));
 	let value = loseHpValue(observer, target, actual);
 	if (tianxiangProtection(observer, target)) {
@@ -343,7 +347,11 @@ export function huaxiongHealPressure(observer: Player, target: Player, source: P
 
 /** 在行动外层合并即时伤害与一次专项压制收益；不要嵌入递归的 damageValue。 */
 export function damageActionValue(observer: Player, target: Player, source: Player = observer, count = 1, nature?: string, follow = true): number {
-	return damageValue(observer, target, source, count, nature, follow) + huaxiongDamagePressure(observer, target, source, count, nature);
+	if (!observer || !target) {
+		return 0;
+	}
+	const value = damageValue(observer, target, source, count, nature, follow);
+	return source ? value + huaxiongDamagePressure(observer, target, source, count, nature) : value;
 }
 
 /** 响应量只对本人读取手牌；他人按牌数和公开转换能力估计。 */

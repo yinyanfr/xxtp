@@ -258,6 +258,9 @@ export const qunSkills: Record<string, any> = {
 						},
 						ai2(current) {
 							const owner = get.event().player;
+							if (!owner || !current || !current.isIn()) {
+								return 0;
+							}
 							const ai = lib.skill.xxtp_rules.xxtpAI;
 							return ai.damageActionValue(owner, current, owner) - 0.7 - ai.loseHpValue(owner, owner);
 						},
