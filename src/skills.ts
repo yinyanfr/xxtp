@@ -6,11 +6,11 @@ import { runtimeSkills } from "./runtime";
 import { installSkillAI } from "./ai";
 import { audioTranslate, voiceSkills } from "./audio";
 
-// 当前展示与结算依据 assets/ 中的卡面版 v3 / 规则集版 v3；原稿和试玩补丁保留用于追溯。
+// 当前展示与结算依据 v3 及李典联动补丁；原稿和试玩补丁保留用于追溯。
 const skillDescriptions = {
 	xxtp_xunxun: {
 		name: "恂恂",
-		description: "摸牌阶段，你可以放弃摸牌，改为观看牌堆顶的四张牌，获得其中至多两张牌，将其余牌以任意顺序置于牌堆底。若你于此阶段以此法未获得牌，你可以于结束阶段再次执行观看及分配牌的效果。",
+		description: "摸牌阶段，你可以放弃摸牌，改为观看牌堆顶的四张牌，获得其中至多两张牌，将其余牌以任意顺序置于牌堆底。若你于此阶段以此法未获得牌，结束阶段开始时，你可以再次执行上述观看及分配牌的效果，或选择一名其他角色，对其执行一次〖忘隙〗的效果。",
 	},
 	xxtp_wangxi: {
 		name: "忘隙",

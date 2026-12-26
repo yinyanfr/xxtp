@@ -1,8 +1,10 @@
 import { game, get, lib } from "noname";
 import * as xai from "./ai";
 import { playVoice } from "./audio";
+import { consumeXunxun, qualifyXunxun, xunxunWindowOpen } from "./lidian-state";
+import { beginLidianBottom } from "./lidian-memory";
 
-async function distribute(player) {
+async function distribute(player, end = false) {
 	const cards = get.cards(4, true);
 	await game.cardsGotoOrdering(cards);
 	const result = await player
@@ -13,13 +15,19 @@ async function distribute(player) {
 		})
 		.set("filterMove", (from, to, moved) => typeof to !== "number" || to !== 1 || moved[1].length < 2)
 		.set("filterOk", moved => moved[1].length <= 2)
+		.set("xxtp_xunxun_end", end)
 		.set("processAI", list => lib.skill.xxtp_rules.xxtpAI.xunxunMove(list, get.event().player))
 		.forResult();
 	// 选择被中断且未返回分配结果时，仍使用合法的全部置底结果。
 	const moved = result.moved;
 	const valid = moved?.length === 2 && moved.every(list => Array.isArray(list)) && moved[1].length <= 2 && moved.flat().length === cards.length && new Set(moved.flat()).size === cards.length && moved.flat().every(card => cards.includes(card));
 	const [bottom, gain] = valid ? moved : [cards, []];
-	await game.cardsGotoPile(bottom);
+	const finishMemory = beginLidianBottom(player, bottom);
+	try {
+		await game.cardsGotoPile(bottom);
+	} finally {
+		finishMemory();
+	}
 	if (gain.length) {
 		const gaining = player.gain({ cards: gain, animate: "draw" });
 		await gaining;
@@ -28,27 +36,104 @@ async function distribute(player) {
 	return 0;
 }
 
+/** 伤害入口和恂恂主动入口共用牌移动，不依赖或伪造伤害事件。 */
+async function executeWangxi(player, target, control) {
+	if (!player.isIn() || !target?.isIn() || target === player) {
+		return;
+	}
+	if (control === "摸牌交牌") {
+		await player.draw(2);
+		if (player.isIn() && target.isIn() && player.countCards("he")) {
+			await player.chooseToGive({
+				target,
+				position: "he",
+				selectCard: 1,
+				forced: true,
+				prompt: "忘隙：交给对方一张牌",
+				ai(card) {
+					const evt = get.event();
+					return lib.skill.xxtp_rules.xxtpAI.wangxiGiveScore(card, evt.player, evt.target);
+				},
+			});
+		}
+	} else if (control === "对方获底牌") {
+		await target.gain({ cards: get.bottomCards(2), animate: "draw" });
+	}
+}
+
 export const weiSkills: Record<string, any> = {
 	xxtp_xunxun: {
 		trigger: { player: "phaseDrawBegin1" },
 		filter: event => !event.numFixed,
-		check: event => event.num <= 2,
+		check: (event, player) => xai.xunxunCheck(event, player),
 		async content(event, trigger, player) {
 			trigger.changeToZero();
 			playVoice(player, "lidian", "xunxun_common", event);
 			if (!(await distribute(player))) {
-				player.addTempSkill("xxtp_xunxun_end");
+				qualifyXunxun(trigger, player);
 			}
 		},
 	},
 	xxtp_xunxun_end: {
-		trigger: { player: "phaseJieshuBegin" },
+		// 永久全局观察首次结束阶段；失去/重获恂恂不能绕过本回合已消费的窗口。
+		trigger: { global: "phaseJieshuBegin" },
 		charlotte: true,
-		check: () => true,
+		direct: true,
+		firstDo: true,
+		priority: 100,
+		filter: (event, player) => event.player === player && xunxunWindowOpen(event, player),
 		async content(event, trigger, player) {
-			player.removeSkill("xxtp_xunxun_end");
-			playVoice(player, "lidian", "xunxun_common", event);
-			await distribute(player);
+			if (!consumeXunxun(trigger, player) || !player.isIn() || !player.hasSkill("xxtp_xunxun")) {
+				return;
+			}
+			const controls = ["重新选牌"];
+			if (game.hasPlayer(target => target !== player)) {
+				controls.push("主动忘隙");
+			}
+			controls.push("cancel2");
+			const result = await player
+				.chooseControl({
+					controls,
+					prompt: "恂恂：重新选牌、主动执行一次忘隙，或取消",
+					ai: () => lib.skill.xxtp_rules.xxtpAI.xunxunEndPlan(get.event().player).control,
+				})
+				.forResult();
+			if (!player.isIn() || !player.hasSkill("xxtp_xunxun")) {
+				return;
+			}
+			if (result.control === "重新选牌") {
+				player.logSkill("xxtp_xunxun");
+				game.log(player, "执行了", "#g恂恂·重新选牌");
+				playVoice(player, "lidian", "xunxun_common", event);
+				await distribute(player, true);
+			} else if (result.control === "主动忘隙" && controls.includes(result.control)) {
+				const chosen = await player
+					.chooseTarget({
+						prompt: "恂恂·主动忘隙：选择一名其他角色",
+						filterTarget: (card, owner, target) => target !== owner && target.isIn(),
+						ai: target => lib.skill.xxtp_rules.xxtpAI.wangxiTargetValue(get.event().player, target),
+					})
+					.forResult();
+				const target = chosen.targets?.[0];
+				if (!chosen.bool || chosen.targets?.length !== 1 || !target?.isIn() || target === player || !player.isIn() || !player.hasSkill("xxtp_xunxun")) {
+					return;
+				}
+				const choice = await player
+					.chooseControl({
+						controls: ["摸牌交牌", "对方获底牌", "cancel2"],
+						prompt: "恂恂·主动忘隙：选择效果（确认后不可更换目标）",
+						ai: () => get.event().xxtp_choice,
+					})
+					.set("xxtp_choice", xai.wangxiChoice(player, target, true))
+					.forResult();
+				if (!["摸牌交牌", "对方获底牌"].includes(choice.control) || !player.isIn() || !target.isIn() || !player.hasSkill("xxtp_xunxun")) {
+					return;
+				}
+				player.logSkill("xxtp_xunxun", target);
+				game.log(player, "执行了", "#g恂恂·主动忘隙");
+				playVoice(player, "lidian", [choice.control === "摸牌交牌" ? "wangxi_share" : "wangxi_bottom", "wangxi_common"], choice);
+				await executeWangxi(player, target, choice.control);
+			}
 		},
 	},
 	xxtp_wangxi: {
@@ -69,25 +154,7 @@ export const weiSkills: Record<string, any> = {
 				}
 				player.logSkill("xxtp_wangxi", target);
 				playVoice(player, "lidian", [result.index === 0 ? "wangxi_share" : "wangxi_bottom", "wangxi_common"], result);
-				if (result.index === 0) {
-					await player.draw(2);
-					if (player.isIn() && target.isIn() && player.countCards("he")) {
-						await player.chooseToGive({
-							target,
-							position: "he",
-							selectCard: 1,
-							forced: true,
-							prompt: "忘隙：交给对方一张牌",
-							ai(card) {
-								const evt = get.event();
-								const ai = lib.skill.xxtp_rules.xxtpAI;
-								return ai.relation(evt.player, evt.target) > 0 ? 8 - ai.cardCost(card, evt.player) * 0.6 : 12 - ai.cardCost(card, evt.player) * 2;
-							},
-						});
-					}
-				} else {
-					await target.gain({ cards: get.bottomCards(2), animate: "draw" });
-				}
+				await executeWangxi(player, target, result.control);
 			}
 		},
 	},

@@ -32,7 +32,7 @@ export default function (): importExtensionConfig {
 			registerCharacterReplacements();
 			lib.skill.xxtp_rules.xxtpAI = skillAI;
 			// content 执行时 package.skill 尚未装载，须等技能注册后再安装全局规则。
-			for (const skill of ["xxtp_rules", "xxtp_qianxi_recycle", "xxtp_duliang_reduce", "xxtp_voice_cards", "xxtp_online_state"]) {
+			for (const skill of ["xxtp_rules", "xxtp_xunxun_end", "xxtp_qianxi_recycle", "xxtp_duliang_reduce", "xxtp_voice_cards", "xxtp_online_state"]) {
 				game.addGlobalSkill(skill);
 			}
 		},

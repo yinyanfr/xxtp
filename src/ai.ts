@@ -1,5 +1,7 @@
 import { _status, game, get, lib, ui } from "noname";
 import { ambushes, grainCount, phaseOf, tianxiangGiving, tianxiangHistory, tianxiangPending, tianxiangRecipientId } from "./runtime";
+import { lidianBottom } from "./lidian-memory";
+import { xunxunReady, xunxunWindowOpen } from "./lidian-state";
 
 // 仅在埋牌时记录当时已知的颜色；以后只按标记实例查记忆，绝不读取背面实体牌。
 const ambushMemory = new WeakMap<object, string>();
@@ -383,18 +385,141 @@ export function bestIndex(scores: number[]): number {
 	return scores.indexOf(Math.max(...scores));
 }
 
-export function xunxunMove(list: any[], player: Player): Card[][] {
-	const cards: Card[] = list[0][1].slice().sort((a: Card, b: Card) => cardCost(b, player) - cardCost(a, player));
-	const end = get.event().getParent()?.name === "xxtp_xunxun_end";
-	const gain = cards.filter(card => cardCost(card, player) > (end ? 0 : player.countCards("h") > player.hp + 2 ? 5 : 0)).slice(0, 2);
-	// 从底部先拿到右端牌；将剩余较好牌放右端，顺序仅依赖当前合法可见的四张。
-	return [cards.filter(card => !gain.includes(card)).reverse(), gain];
+/** 李典资源分配专用关系；内奸不会因主公默认正关系而持续补给优势方。 */
+function lidianRelation(player: Player, target: Player): number {
+	if (player.identity === "nei" && target === game.zhu && game.players.length > 2) {
+		const pressure = neiPublicBalance(player);
+		return target.hp <= 2 ? Math.max(0.2, -pressure) : -pressure;
+	}
+	return relation(player, target);
 }
 
-export function wangxiChoice(player: Player, target: Player): number {
-	const low = Math.min(5, ...player.getCards("he").map(card => cardCost(card, player)));
-	const give = relation(player, target) * (target.countCards("h") === 0 ? 1.5 : 1);
-	return bestIndex([drawValue(player, player, 2) - low / 5 + give, drawValue(player, target, 2), 0]);
+/** 只接受本人的牌或合法观看的牌；对收牌者只查询公开状态和转换能力。 */
+function lidianCardValue(card: Card, target: Player): number {
+	let value = cardCost(card, target) / 5;
+	const name = get.name(card, target);
+	if (name === "tao" && target.isDamaged()) {
+		value += target.hp <= 2 ? 0.7 : 0.3;
+	} else if (name === "shan" && target.hp <= 2 && target.countCards("h") <= 2) {
+		value += 0.5;
+	} else if (target.hasSkill("xxtp_yijue") || (target.hasSkill("xxtp_wusheng") && ["heart", "diamond"].includes(card.suit || ""))) {
+		value += 0.25;
+	}
+	return value * (target.countCards("h") === 0 ? 1.25 : target.countCards("h") > target.hp + 2 ? 0.65 : 1);
+}
+
+function lidianBottomValue(player: Player, target: Player, bottom: Card[]): number {
+	const known = bottom.slice(0, 2);
+	const side = lidianRelation(player, target);
+	const unknown = Math.abs(drawValue(target, target, 2 - known.length));
+	return side * (known.reduce((sum, card) => sum + lidianCardValue(card, target), 0) + unknown);
+}
+
+/** 实际交牌与摸二交一计划共用边际评价，不限定为新摸到的牌。 */
+export function wangxiGiveScore(card: Card, player: Player, target: Player): number {
+	if (!player || !target || !card) {
+		return -10;
+	}
+	let cost = lidianCardValue(card, player);
+	const name = get.name(card, player);
+	if (player.hp <= 2 && ["tao", "shan", "jiu"].includes(name || "") && player.getCards("h").filter(current => get.name(current, player) === name).length <= 1) {
+		cost += 1.5;
+	}
+	return lidianRelation(player, target) * lidianCardValue(card, target) - cost;
+}
+
+function wangxiScores(player: Player, target: Player, bottom = lidianBottom(player), active = false): number[] {
+	if (!player || !target || player === target || !player.isIn() || !target.isIn()) {
+		return [-10, -10, 0];
+	}
+	const side = lidianRelation(player, target);
+	const transfer = player.getCards("he").map(card => wangxiGiveScore(card, player, target));
+	// 现有牌之外仍可交出新摸牌；未知牌只按期望计，不提前访问牌堆。
+	const give = Math.max(side - 1, ...transfer);
+	const share = drawValue(player, player, 2) + give;
+	let bottomValue = lidianBottomValue(player, target, bottom);
+	if (!active && bottom.length && xunxunReady(get.event(), player)) {
+		const reserved = Math.max(0, ...game.filterPlayer(current => current !== player).map(current => lidianBottomValue(player, current, bottom)));
+		// 当前给牌若不如保留给结束阶段的受益人，计入有界机会成本，不禁止原伤害分支。
+		bottomValue -= Math.max(0, reserved - bottomValue) * 0.5;
+	}
+	return [share, bottomValue, 0];
+}
+
+export function wangxiChoice(player: Player, target: Player, active = false): number {
+	return bestIndex(wangxiScores(player, target, lidianBottom(player), active));
+}
+
+export function wangxiTargetValue(player: Player, target: Player): number {
+	return Math.max(...wangxiScores(player, target, lidianBottom(player), true).slice(0, 2));
+}
+
+function xunxunReselectValue(player: Player): number {
+	return drawValue(player, player, 2) + 0.45 + (player.hp <= 2 && player.countCards("h") < 2 ? 0.4 : 0);
+}
+
+/** 结束阶段只比较期望与本人底牌记忆；选择重新选牌之前不观看新四张。 */
+export function xunxunEndPlan(player: Player): { control: string; value: number } {
+	let value = Math.max(0, xunxunReselectValue(player));
+	let control = value > 0 ? "重新选牌" : "cancel2";
+	for (const target of game.filterPlayer(current => current !== player)) {
+		const candidate = wangxiTargetValue(player, target);
+		if (candidate > value + 0.05) {
+			value = candidate;
+			control = "主动忘隙";
+		}
+	}
+	return { control, value };
+}
+
+/** 发动前仅使用通常摸牌数和期望，不能读取尚未观看的牌。 */
+export function xunxunCheck(event: GameEvent, player: Player): boolean {
+	const normal = drawValue(player, player, Math.max(0, event.num));
+	const flexibility = drawValue(player, player, 2) + 0.45;
+	const support = Math.max(0, ...game.filterPlayer(target => target !== player).map(target => lidianRelation(player, target))) * 0.1;
+	return flexibility + support >= normal;
+}
+
+function permutations(cards: Card[]): Card[][] {
+	return cards.length ? cards.flatMap((card, index) => permutations(cards.filter((_, current) => current !== index)).map(rest => [card, ...rest])) : [[]];
+}
+
+export function xunxunMove(list: any[], player: Player): Card[][] {
+	const cards: Card[] = list[0][1].slice();
+	const event = get.event();
+	const end = event.xxtp_xunxun_end === true;
+	const delayAllowed = !end && xunxunWindowOpen(event, player) && !player.skipList?.includes("phaseJieshu");
+	const hand = player.countCards("h");
+	const safety = player.hp <= 1 ? 0.3 : player.hp <= 2 ? 0.65 : 0.9;
+	let best = -Infinity;
+	let plan: Card[][] = [cards, []];
+	// 四张时只有11种获得集合；最多24种置底顺序，不进行未来牌堆搜索。
+	const gains: Card[][] = [[], ...cards.map(card => [card]), ...cards.flatMap((card, index) => cards.slice(index + 1).map(other => [card, other]))];
+	for (const gain of gains) {
+		const remaining = cards.filter(card => !gain.includes(card));
+		for (const bottom of permutations(remaining)) {
+			// cardsGotoPile 按顺序追加，实际底摸从右端开始。
+			const known = bottom.slice().reverse();
+			let score = gain.reduce((sum, card) => sum + lidianCardValue(card, player), 0);
+			if (!end) {
+				score -= Math.max(0, hand + gain.length - Math.max(2, player.hp) - 1) * 0.35;
+			}
+			const support = Math.max(0, ...game.filterPlayer(target => target !== player).map(target => lidianBottomValue(player, target, known)));
+			if (!gain.length && delayAllowed) {
+				const active = Math.max(0, ...game.filterPlayer(target => target !== player).map(target => Math.max(...wangxiScores(player, target, known, true))));
+				const immediateNeed = cards.some(card => ["tao", "shan"].includes(get.name(card, player) || "")) && player.hp <= 2 && hand <= 2 ? 1.5 : 0;
+				score += safety * Math.max(xunxunReselectValue(player), active) - 0.3 - immediateNeed;
+			} else {
+				// 立即取牌后只为真实伤害可能兑现的控底保留小幅期望，不预支一次主动忘隙。
+				score += support * (end ? 0.03 : 0.08);
+			}
+			if (score > best) {
+				best = score;
+				plan = [bottom, gain];
+			}
+		}
+	}
+	return plan;
 }
 
 export function ganglieChoice(player: Player, source: Player, controls: string[]): string {

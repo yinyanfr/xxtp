@@ -48,7 +48,8 @@ const overview = between(rules, "## 设计思路", "## 魏");
 for (const [index, character] of characters.entries()) {
 	const [heading, section] = [ruleSections[index][1], ruleSections[index][2]];
 	if (!heading.includes(character.name)) throw new Error(`规则稿武将顺序不符：${character.name}`);
-	content.characters[character.id].fullRules = section.trim();
+	// 李典后续联动补丁覆盖本角色详解，历史 v3 规则稿不改写。
+	content.characters[character.id].fullRules = character.id === "xxtp_lidian" ? (await readFile("docs/lidian-xunxun.md", "utf8")).replace(/^# [^\n]+\n+/, "").trim() : section.trim();
 }
 for (const character of characters) {
 	if (!content.characters[character.id] || character.skills.some(id => !skills[id])) throw new Error(`缺少 ${character.id} 的网站资料`);
