@@ -56,8 +56,22 @@ for (const [index, character] of characters.entries()) {
 	// 李典后续联动补丁覆盖本角色详解，历史 v3 规则稿不改写。
 	content.characters[character.id].fullRules = character.id === "xxtp_lidian" ? (await readFile("docs/lidian-xunxun.md", "utf8")).replace(/^# [^\n]+\n+/, "").trim() : section.trim();
 }
+const brochure = content.brochure;
+if (!brochure || !brochure.kicker || !brochure.intro || !brochure.quote || !brochure.statement || !brochure.source || !Array.isArray(brochure.principles) || brochure.principles.length !== 3 || brochure.principles.some(item => !item.title || !item.body) || !Array.isArray(brochure.reference) || brochure.reference.length !== 5 || brochure.reference.some(item => !item.title || !item.body)) {
+	throw new Error("缺少介绍书的标题理念、设计原则或版本资料。");
+}
+const voiceCount = Object.values(voices).flatMap(Object.values).flat().length;
+const stats = [
+	{ value: characters.length, label: "武将牌" },
+	{ value: characters.reduce((sum, character) => sum + character.skills.length, 0), label: "初始技能" },
+	{ value: voiceCount, label: "组配音文本" },
+];
 for (const character of characters) {
 	if (!content.characters[character.id] || character.skills.some(id => !skills[id])) throw new Error(`缺少 ${character.id} 的网站资料`);
+	const profile = content.characters[character.id].profile;
+	if (!profile || !Array.isArray(profile.tags) || profile.tags.length < 1 || profile.tags.some(tag => !tag) || !profile.bio || !profile.art || !profile.design?.title || !profile.design?.body || !profile.source || !Array.isArray(profile.tips) || profile.tips.length < 1 || profile.tips.some(tip => !tip.includes("：")) || !profile.review) {
+		throw new Error(`缺少 ${character.id} 的人物小传、立绘解读、设计解读或玩法建议`);
+	}
 	await access(`${artwork.source}/portraits/${character.portrait}`);
 	const branches = voices[character.id.replace(/^xxtp_/, "")];
 	if (!branches) throw new Error(`缺少 ${character.id} 的配音`);
@@ -77,6 +91,6 @@ await cp(`${artwork.source}/portraits`, `dist/site/portraits/${artwork.revision}
 await cp(`${artwork.source}/cover`, `dist/site/cover/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
 await cp("assets/下限突破-完整配音/LICENSE-NOTICE.md", "dist/site/AUDIO-LICENSE-NOTICE.md");
 await cp("LICENSE", "dist/site/LICENSE");
-await writeFile("dist/site/data.json", JSON.stringify({ characters, skills, voices, content, overview, version: info.version, artRevision: artwork.revision }));
+await writeFile("dist/site/data.json", JSON.stringify({ characters, skills, voices, content, overview, stats, version: info.version, artRevision: artwork.revision }));
 await writeFile("dist/site/.nojekyll", "");
-console.log(`网站生成完成：${characters.length} 名武将，${Object.values(voices).flatMap(Object.values).flat().length} 条语音 → dist/site/`);
+console.log(`网站生成完成：${characters.length} 名武将，${stats[1].value} 个初始技能，${voiceCount} 条语音 → dist/site/`);
