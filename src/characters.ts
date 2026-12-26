@@ -1,5 +1,6 @@
 import { lib } from "noname";
 import info from "../info.json";
+import artwork from "../artwork.json";
 import { dieAudio } from "./audio";
 
 interface CharacterDefinition {
@@ -29,7 +30,7 @@ export const characterDefinitions: CharacterDefinition[] = [
 	{ id: "xxtp_lijue_guosi", name: "李傕＆郭汜", title: "双狼噬阙", sex: "male", group: "qun", hp: 4, skills: ["xxtp_langxi", "xxtp_xiongsuan"], portrait: "lijue_guosi.png", names: "李|傕-郭|汜" },
 ];
 
-export const portraitFiles = characterDefinitions.map(({ portrait }) => `image/xxtp/portraits/${portrait}`);
+export const portraitFiles = characterDefinitions.map(({ portrait }) => `image/xxtp/portraits/${artwork.revision}/${portrait}`);
 
 const characterBases: Record<string, string> = {
 	xxtp_lidian: "re_lidian",
@@ -70,7 +71,7 @@ export function createCharacterPack(): NonNullable<PackageData["character"]> & {
 					group,
 					hp,
 					skills: [...skills],
-					img: `extension/${info.name}/image/xxtp/portraits/${portrait}`,
+					img: `extension/${info.name}/image/xxtp/portraits/${artwork.revision}/${portrait}`,
 					dieAudios: dieAudio(id),
 					...(names ? { names } : {}),
 				}),

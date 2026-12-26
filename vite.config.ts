@@ -1,6 +1,7 @@
 import { defineConfig, type PluginOption } from "vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import info from "./info.json";
+import artwork from "./artwork.json";
 
 export default defineConfig(({ mode }) => ({
 	// 发布 CI 只转译扩展，不解析本体的类型配置；运行时仍由本体提供 noname。
@@ -15,8 +16,8 @@ export default defineConfig(({ mode }) => ({
 			targets: [
 				{ src: "audio", dest: "" },
 				{ src: "image", dest: "" },
-				{ src: "assets/下限突破-美术素材-v2/portraits", dest: "image/xxtp" },
-				{ src: "assets/下限突破-美术素材-v2/cover", dest: "image/xxtp" },
+				{ src: `${artwork.source}/portraits/*.png`, dest: `image/xxtp/portraits/${artwork.revision}` },
+				{ src: `${artwork.source}/cover/*.png`, dest: `image/xxtp/cover/${artwork.revision}` },
 				{ src: "assets/下限突破-美术素材-v2/markers", dest: "image/xxtp" },
 				{ src: "info.json", dest: "" },
 				{ src: "CHANGELOG.md", dest: "" },

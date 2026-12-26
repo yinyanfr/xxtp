@@ -145,6 +145,7 @@ h1 {
 .hero-art img {
 	display: block;
 	width: 100%;
+	height: auto;
 	max-height: 580px;
 	object-fit: contain;
 }

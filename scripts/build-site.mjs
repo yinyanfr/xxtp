@@ -34,6 +34,7 @@ const skills = await literal("src/skills.ts", "skillDescriptions");
 const voices = await literal("src/audio.ts", "lines");
 const content = JSON.parse(await readFile("site/content.json", "utf8"));
 const info = JSON.parse(await readFile("info.json", "utf8"));
+const artwork = JSON.parse(await readFile("artwork.json", "utf8"));
 // 当前规则已整合试玩修订；历史原稿与补丁仅用于追溯，不在构建时重复叠加。
 const rules = await readFile("assets/下限突破-规则集版-v3.md", "utf8");
 function between(text, start, end) {
@@ -44,7 +45,11 @@ function between(text, start, end) {
 }
 const ruleSections = [...rules.matchAll(/^### \d+\. (.+)\n([\s\S]*?)(?=^#{2,3} |(?![\s\S]))/gm)];
 if (ruleSections.length !== characters.length) throw new Error("规则稿武将章节数与源码不符。");
-const overview = between(rules, "## 设计思路", "## 魏");
+const titleNotes = await readFile(`${artwork.source}/下限突破-标题理念确认与美术资源更新说明.md`, "utf8");
+const titleIntro = titleNotes.match(/^> (《下限突破》[^\n]+)$/m)?.[1];
+if (!titleIntro) throw new Error("最终版说明缺少推荐扩展简介。");
+// 仅替换历史标题解释，后续设计原则和规则通则保持原文。
+const overview = between(rules, "## 设计思路", "## 魏").replace(/^[\s\S]*?\n\n/, `${titleIntro}\n\n`);
 for (const [index, character] of characters.entries()) {
 	const [heading, section] = [ruleSections[index][1], ruleSections[index][2]];
 	if (!heading.includes(character.name)) throw new Error(`规则稿武将顺序不符：${character.name}`);
@@ -53,7 +58,7 @@ for (const [index, character] of characters.entries()) {
 }
 for (const character of characters) {
 	if (!content.characters[character.id] || character.skills.some(id => !skills[id])) throw new Error(`缺少 ${character.id} 的网站资料`);
-	await access(`assets/下限突破-美术素材-v2/portraits/${character.portrait}`);
+	await access(`${artwork.source}/portraits/${character.portrait}`);
 	const branches = voices[character.id.replace(/^xxtp_/, "")];
 	if (!branches) throw new Error(`缺少 ${character.id} 的配音`);
 	for (const [branch, texts] of Object.entries(branches)) {
@@ -64,12 +69,14 @@ for (const character of characters) {
 }
 await rm("dist/site", { recursive: true, force: true });
 await mkdir("dist/site", { recursive: true });
-for (const file of ["index.html", "style.css", "app.js"]) await cp(`site/${file}`, `dist/site/${file}`);
+for (const file of ["style.css", "app.js"]) await cp(`site/${file}`, `dist/site/${file}`);
+// 图片使用独立美术修订路径，避免同一扩展版本下继续命中旧封面或立绘缓存。
+await writeFile("dist/site/index.html", (await readFile("site/index.html", "utf8")).replace("./cover.png", `./cover/${artwork.revision}/cover.png`).replace("./app.js", `./app.js?art=${artwork.revision}`).replace("./style.css", `./style.css?art=${artwork.revision}`));
 await cp("audio", "dist/site/audio", { recursive: true });
-await cp("assets/下限突破-美术素材-v2/portraits", "dist/site/portraits", { recursive: true });
-await cp("assets/下限突破-美术素材-v2/cover/cover.png", "dist/site/cover.png");
+await cp(`${artwork.source}/portraits`, `dist/site/portraits/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
+await cp(`${artwork.source}/cover`, `dist/site/cover/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
 await cp("assets/下限突破-完整配音/LICENSE-NOTICE.md", "dist/site/AUDIO-LICENSE-NOTICE.md");
 await cp("LICENSE", "dist/site/LICENSE");
-await writeFile("dist/site/data.json", JSON.stringify({ characters, skills, voices, content, overview, version: info.version }));
+await writeFile("dist/site/data.json", JSON.stringify({ characters, skills, voices, content, overview, version: info.version, artRevision: artwork.revision }));
 await writeFile("dist/site/.nojekyll", "");
 console.log(`网站生成完成：${characters.length} 名武将，${Object.values(voices).flatMap(Object.values).flat().length} 条语音 → dist/site/`);

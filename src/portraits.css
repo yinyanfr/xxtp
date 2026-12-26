@@ -1,5 +1,28 @@
-/* 小头像保留画面上部的人脸；完整原画不做破坏性裁切，双人将也共用原图。 */
+/* 仅改变显示取景，原 PNG 与详览保持完整；方形头像优先保留上半部叙事。 */
 #window [style*="/image/xxtp/portraits/"],
 #arena [style*="/image/xxtp/portraits/"] {
 	background-position: center top !important;
+}
+
+/* 华雄与许褚镜头较远，方形头像略向下取景，减少天空占比。 */
+#window [style*="/image/xxtp/portraits/"][style*="/huaxiong.png"],
+#arena [style*="/image/xxtp/portraits/"][style*="/huaxiong.png"],
+#window [style*="/image/xxtp/portraits/"][style*="/xuchu.png"],
+#arena [style*="/image/xxtp/portraits/"][style*="/xuchu.png"] {
+	background-position: center 18% !important;
+}
+
+/* 窄头像聚焦李典本人而非画面左侧同僚；标准比例与完整原画不受影响。 */
+#window [style*="/image/xxtp/portraits/"][style*="/lidian.png"],
+#arena [style*="/image/xxtp/portraits/"][style*="/lidian.png"] {
+	background-position: right top !important;
+}
+
+/* 双人将按宽度等比适配，避免双将模式的窄栏横裁掉任一主体。 */
+#window [style*="/image/xxtp/portraits/"][style*="/chenwu_dongxi.png"],
+#arena [style*="/image/xxtp/portraits/"][style*="/chenwu_dongxi.png"],
+#window [style*="/image/xxtp/portraits/"][style*="/lijue_guosi.png"],
+#arena [style*="/image/xxtp/portraits/"][style*="/lijue_guosi.png"] {
+	background-size: 100% auto !important;
+	background-repeat: no-repeat !important;
 }
