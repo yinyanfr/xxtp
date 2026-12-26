@@ -240,13 +240,16 @@ export const wuSkills: Record<string, any> = {
 	xxtp_duanxie: {
 		trigger: { player: "phaseJieshuBegin" },
 		filter: (event, player) => game.hasPlayer(target => target.isLinked() && target.countDiscardableCards(player, "he") > 0),
-		check: (event, player) => game.filterPlayer(target => target.isLinked()).reduce((sum, target) => sum + xai.discardValue(player, target), 0) > 0.2,
+		check: (event, player) => xai.duanxieWorthwhile(xai.duanxieValue(player)),
 		async content(event, trigger, player) {
 			const targets = game.filterPlayer(target => target.isLinked()).sortBySeat(player);
 			playVoice(player, "chenwu_dongxi", "duanxie_common", event);
 			for (const target of targets) {
 				if (target.isIn() && target.countDiscardableCards(player, "he")) {
-					await player.discardPlayerCard({ target, position: "he", forced: true });
+					await player.discardPlayerCard({ target, position: "he", forced: true }).set("ai", button => {
+						const event = get.event();
+						return lib.skill.xxtp_rules.xxtpAI.duanxieCardScore(event.player, event.target, button.link, event.target !== event.player && button.classList.contains("blank"));
+					});
 				}
 			}
 		},

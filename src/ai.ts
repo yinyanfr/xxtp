@@ -887,32 +887,178 @@ export function piaolingReward(player: Player): number {
 	return recover > draw ? 0 : 1;
 }
 
-export function chainScore(player: Player, target: Player): number {
-	const side = relation(player, target);
-	const elemental = player.getCards("h").some(card => get.name(card, player) === "huogong" || (get.name(card, player) === "sha" && get.nature(card, player)));
-	const discard = target.countDiscardableCards(player, "he") ? 0.8 : 0;
-	return (target.isLinked() ? side : -side) * (discard + (elemental ? 1 : 0.15));
+/** 陈董选弃的资源损失；只接受本人牌、公开装备或明置手牌。 */
+function duanxieKnownCost(card: Card, target: Player): number {
+	let value = cardCost(card, target) / 5;
+	const name = get.name(card, target);
+	if (get.position(card) === "h" && ["tao", "shan", "jiu"].includes(name ?? "") && target.hp <= 2) {
+		value += target.countCards("h") <= 2 ? 0.8 : 0.3;
+	}
+	if (get.position(card) === "e") {
+		// 装备的在场价值不同于一张随机手牌；不调用会间接使用隐藏身份的 get.effect。
+		if (name === "zhuge" && target.countCards("h") >= 3) {
+			value += 0.8;
+		}
+		if (get.subtype(card, target) === "equip2" && target.hp <= 2) {
+			value += 0.5;
+		}
+		if (name === "baiyin" && target.isDamaged()) {
+			value -= target.hp <= 2 ? 1.2 : 0.7;
+		}
+	}
+	return value;
+}
+
+function duanxieUnknownCost(target: Player): number {
+	return (target.countCards("h") <= 1 ? 1.05 : 0.8) + (target.hp <= 2 && target.countCards("h") <= 2 ? 0.25 : 0);
+}
+
+/** 与实际弃牌按钮共用估值；隐藏按钮只按期望计价，不读取其 link 的牌面。 */
+export function duanxieCardScore(player: Player, target: Player, card: Card, hidden = false): number {
+	const cost = hidden ? duanxieUnknownCost(target) : duanxieKnownCost(card, target);
+	return -relation(player, target) * cost;
+}
+
+/** 预计由陈董选弃一张的最佳团队收益；空牌、禁弃角色为零。 */
+export function duanxieTargetValue(player: Player, target: Player): number {
+	if (!target.isIn() || !target.countDiscardableCards(player, "he")) {
+		return 0;
+	}
+	if (target === player) {
+		return Math.max(...target.getDiscardableCards(player, "he").map(card => duanxieCardScore(player, target, card)));
+	}
+	const scores = target.getDiscardableCards(player, "e").map(card => duanxieCardScore(player, target, card));
+	const shown = target.getDiscardableCards(player, "h", card => get.is.shownCard(card));
+	scores.push(...shown.map(card => duanxieCardScore(player, target, card)));
+	if (target.countDiscardableCards(player, "h") > shown.length) {
+		scores.push(-relation(player, target) * duanxieUnknownCost(target));
+	}
+	return scores.length ? Math.max(...scores) : 0;
+}
+
+/** 结束阶段只读取当前状态，不缓存奋命时的预测。 */
+export function duanxieValue(player: Player, linked = game.filterPlayer(target => target.isLinked())): number {
+	return linked.reduce((sum, target) => sum + duanxieTargetValue(player, target), 0);
+}
+
+/** 奋命预测与结束阶段实际发动共用同一收益门槛。 */
+export function duanxieWorthwhile(value: number): boolean {
+	return value > 0.2;
+}
+
+/** 纯集合转换：铁索切换目标，本人未被指定时是 link(true)，而不是再次切换。 */
+export function fenmingLinked(player: Player, targets: Player[], linked: Player[]): Player[] {
+	const after = new Set(linked);
+	for (const target of targets) {
+		if (after.has(target)) {
+			after.delete(target);
+		} else {
+			after.add(target);
+		}
+	}
+	if (!targets.includes(player)) {
+		after.add(player);
+	}
+	return [...after];
+}
+
+/** 仅估算本人可执行的属性攻击及公开的低权重传导暴露，不窥探对手属性牌。 */
+function fenmingTactics(player: Player, linked: Player[]): number {
+	if (linked.length < 2) {
+		return 0;
+	}
+	let attack = 0;
+	for (const card of player.getCards("h")) {
+		const name = get.name(card, player);
+		const nature = name === "huogong" ? "fire" : name === "sha" ? get.nature(card, player) : undefined;
+		if (!nature) {
+			continue;
+		}
+		for (const target of linked) {
+			if (!player.canUse(card, target, undefined, true)) {
+				continue;
+			}
+			const direct = damageValue(player, target, player, 1, nature, false);
+			const spread = linked.filter(current => current !== target).reduce((sum, current) => sum + damageValue(player, current, player, 1, nature, false), 0);
+			// 只奖励相对于本来可进行的单体攻击的增量；火攻还需支付牌且未必命中。
+			const probability = name === "huogong" ? 0.25 : 0.55;
+			attack = Math.max(attack, (Math.max(0, direct + spread) - Math.max(0, direct)) * probability);
+		}
+	}
+	const pressure = game.filterPlayer(target => relation(player, target) < -0.3 && target.countCards("h") > 0).length;
+	const exposure = linked.reduce((sum, target) => sum + Math.max(0, relation(player, target)) * (target.hp <= 1 ? 1.5 : target.hp <= 2 ? 0.8 : 0.35), 0);
+	return attack - exposure * Math.min(0.25, pressure * 0.06);
+}
+
+type FenmingEvaluation = { linked: Player[]; discard: number; tactics: number; risk: number; value: number };
+type FenmingDiagnostic = { targets: string[]; linked: string[]; discard: number; tactics: number; risk: number; score: number };
+
+function fenmingEvaluation(player: Player, linked: Player[]): FenmingEvaluation {
+	const discard = player.hasSkill("xxtp_duanxie") ? duanxieValue(player, linked) : 0;
+	const tactics = fenmingTactics(player, linked);
+	// 结束阶段未必能兑现；基线与候选同样折扣，不能把已有的免费拆牌重复算给奋命。
+	const resource = duanxieWorthwhile(discard) ? discard : 0;
+	const risk = resource * (player.hp <= 1 ? 0.4 : player.hp === 2 ? 0.22 : 0.12);
+	return { linked, discard, tactics, risk, value: resource + tactics - risk };
 }
 
 export function fenmingValue(player: Player): number {
 	return fenmingPlan(player).score;
 }
 
-export function fenmingPlan(player: Player): { targets: Player[]; score: number } {
-	const legal = game.filterPlayer(target => player.canUse({ name: "tiesuo", isCard: true }, target));
+/** 比较完整连环局面与不发动基线；诊断回调仅供本地 QA，正常对局不输出日志。 */
+export function fenmingPlan(player: Player, diagnose?: (baseline: FenmingDiagnostic, candidates: FenmingDiagnostic[], chosen: string[]) => void): { targets: Player[]; score: number } {
+	const card = { name: "tiesuo", isCard: true };
+	const info = get.info(card);
+	if (!player || !info || !player.isIn() || !player.hasUseTarget(card)) {
+		return { targets: [], score: 0 };
+	}
+	const select = get.select(typeof info.selectTarget === "function" ? info.selectTarget(card as Card, player) : info.selectTarget);
+	const range: [number, number] = [select[0], select[1]];
+	game.checkMod(card, player, range, "selectTarget", player);
+	const legal = game.filterPlayer(target => player.canUse(card, target, undefined, true));
+	const baseline = fenmingEvaluation(
+		player,
+		game.filterPlayer(target => target.isLinked())
+	);
+	const rows: FenmingDiagnostic[] = [];
+	const describe = (targets: Player[], evaluation: FenmingEvaluation, score: number): FenmingDiagnostic => ({ targets: targets.map(target => target.playerid ?? ""), linked: evaluation.linked.map(target => target.playerid ?? ""), discard: evaluation.discard, tactics: evaluation.tactics, risk: evaluation.risk, score });
 	let best = { targets: [] as Player[], score: 0 };
-	for (let i = 0; i < legal.length; i++) {
-		for (let j = i; j < legal.length; j++) {
-			const targets = i === j ? [legal[i]] : [legal[i], legal[j]];
-			const linkedAfter = targets.includes(player) ? !player.isLinked() : true;
-			const risk = player.hp <= 2 ? 1.5 : 0.85;
-			const score = targets.reduce((sum, target) => sum + chainScore(player, target), 0) - (Number(linkedAfter) - Number(player.isLinked())) * risk;
-			if (score > best.score) {
-				best = { targets, score };
+	const visit = (start: number, targets: Player[]) => {
+		if (targets.length >= Math.max(1, range[0]) && (range[1] >= 0 || targets.length === legal.length)) {
+			const evaluation = fenmingEvaluation(player, fenmingLinked(player, targets, baseline.linked));
+			const score = evaluation.value - baseline.value - 0.12;
+			if (diagnose) {
+				rows.push(describe(targets, evaluation, score));
+			}
+			if (score > best.score + 0.001 || (score > 0 && Math.abs(score - best.score) <= 0.001 && targets.length < best.targets.length)) {
+				best = { targets: targets.slice(), score };
 			}
 		}
-	}
+		if (targets.length >= (range[1] < 0 ? legal.length : range[1])) {
+			return;
+		}
+		for (let i = start; i < legal.length; i++) {
+			visit(i + 1, [...targets, legal[i]]);
+		}
+	};
+	visit(0, []);
+	diagnose?.(
+		describe([], baseline, 0),
+		rows,
+		best.targets.map(target => target.playerid ?? "")
+	);
 	return best;
+}
+
+/** 无明确属性攻击时让常规出牌先行，但仍高于结束出牌的零优先级。 */
+export function fenmingOrder(player: Player): number {
+	const plan = fenmingPlan(player);
+	if (!plan.targets.length) {
+		return 0;
+	}
+	const before = game.filterPlayer(target => target.isLinked());
+	return fenmingTactics(player, fenmingLinked(player, plan.targets, before)) - fenmingTactics(player, before) > 0.3 ? 7.4 : 0.8;
 }
 
 export function shizhanValue(player: Player, target: Player): number {
@@ -1100,7 +1246,7 @@ export function installSkillAI(skills: Record<string, any>): void {
 		xxtp_yinghun: { maixie: true, threaten: (player: Player, target: Player) => 1 + target.getDamagedHp() * 0.3 },
 		xxtp_tianxiang: { threaten: 0.8 },
 		xxtp_piaoling: { combo: "xxtp_tianxiang" },
-		xxtp_fenming: { order: 5, result: { player: (player: Player) => fenmingValue(player) } },
+		xxtp_fenming: { order: (item: unknown, player: Player) => fenmingOrder(player), result: { player: (player: Player) => fenmingValue(player) } },
 		xxtp_duanxie: { threaten: 1.2 },
 		xxtp_yaowu: {
 			threaten: (player: Player, target: Player) => (target.hp > 3 ? 1.5 : 0.8),
