@@ -72,7 +72,8 @@ for (const character of characters) {
 	if (!profile || !Array.isArray(profile.tags) || profile.tags.length < 1 || profile.tags.some(tag => !tag) || !profile.bio || !profile.art || !profile.design?.title || !profile.design?.body || !profile.source || !Array.isArray(profile.tips) || profile.tips.length < 1 || profile.tips.some(tip => !tip.includes("：")) || !profile.review) {
 		throw new Error(`缺少 ${character.id} 的人物小传、立绘解读、设计解读或玩法建议`);
 	}
-	await access(`${artwork.source}/portraits/${character.portrait}`);
+	await access(`${artwork.source}/portraits/${character.portrait.replace(/\.jpg$/, ".png")}`);
+	await access(`${artwork.distribution}/portraits/${character.portrait}`);
 	const branches = voices[character.id.replace(/^xxtp_/, "")];
 	if (!branches) throw new Error(`缺少 ${character.id} 的配音`);
 	for (const [branch, texts] of Object.entries(branches)) {
@@ -85,10 +86,10 @@ await rm("dist/site", { recursive: true, force: true });
 await mkdir("dist/site", { recursive: true });
 for (const file of ["style.css", "app.js"]) await cp(`site/${file}`, `dist/site/${file}`);
 // 图片使用独立美术修订路径，避免同一扩展版本下继续命中旧封面或立绘缓存。
-await writeFile("dist/site/index.html", (await readFile("site/index.html", "utf8")).replace("./cover.png", `./cover/${artwork.revision}/cover.png`).replace("./app.js", `./app.js?art=${artwork.revision}`).replace("./style.css", `./style.css?art=${artwork.revision}`));
+await writeFile("dist/site/index.html", (await readFile("site/index.html", "utf8")).replace("./cover.jpg", `./cover/${artwork.revision}/cover.jpg`).replace("./app.js", `./app.js?art=${artwork.revision}`).replace("./style.css", `./style.css?art=${artwork.revision}`));
 await cp("audio", "dist/site/audio", { recursive: true });
-await cp(`${artwork.source}/portraits`, `dist/site/portraits/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
-await cp(`${artwork.source}/cover`, `dist/site/cover/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
+await cp(`${artwork.distribution}/portraits`, `dist/site/portraits/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
+await cp(`${artwork.distribution}/cover`, `dist/site/cover/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
 await cp("assets/下限突破-完整配音/LICENSE-NOTICE.md", "dist/site/AUDIO-LICENSE-NOTICE.md");
 await cp("LICENSE", "dist/site/LICENSE");
 await writeFile("dist/site/data.json", JSON.stringify({ characters, skills, voices, content, overview, stats, version: info.version, artRevision: artwork.revision }));

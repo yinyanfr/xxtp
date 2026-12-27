@@ -44,7 +44,7 @@ export default function (): importExtensionConfig {
 		},
 		config: {
 			cover: {
-				name: `<img src="${lib.assetURL}extension/${info.name}/image/xxtp/cover/${artwork.revision}/cover.png" alt="下限突破：重整旗鼓，各展其长" width="1536" height="1024" style="width:100%;height:auto;border-radius:8px">`,
+				name: `<img src="${lib.assetURL}extension/${info.name}/image/xxtp/cover/${artwork.revision}/cover.jpg" alt="下限突破：重整旗鼓，各展其长" width="1536" height="1024" style="width:100%;height:auto;border-radius:8px">`,
 				clear: true,
 				nopointer: true,
 			},

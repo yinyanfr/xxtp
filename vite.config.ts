@@ -16,9 +16,9 @@ export default defineConfig(({ mode }) => ({
 			targets: [
 				{ src: "audio", dest: "" },
 				{ src: "image", dest: "" },
-				{ src: `${artwork.source}/portraits/*.png`, dest: `image/xxtp/portraits/${artwork.revision}` },
-				{ src: "assets/下限突破-对局头像-v1/portraits/*.png", dest: "image/xxtp/avatars/v1" },
-				{ src: `${artwork.source}/cover/*.png`, dest: `image/xxtp/cover/${artwork.revision}` },
+				{ src: `${artwork.distribution}/portraits/*.jpg`, dest: `image/xxtp/portraits/${artwork.revision}` },
+				{ src: "assets/下限突破-对局头像-v1/portraits/*.jpg", dest: "image/xxtp/avatars/v1" },
+				{ src: `${artwork.distribution}/cover/*.jpg`, dest: `image/xxtp/cover/${artwork.revision}` },
 				{ src: "assets/下限突破-美术素材-v2/markers", dest: "image/xxtp" },
 				{ src: "info.json", dest: "" },
 				{ src: "CHANGELOG.md", dest: "" },
