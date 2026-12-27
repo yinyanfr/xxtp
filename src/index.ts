@@ -2,14 +2,13 @@ import { game, lib } from "noname";
 import info from "../info.json";
 import artwork from "../artwork.json";
 import { createCharacterPack, portraitFiles, registerCharacterReplacements } from "./characters";
-import { createSkillPack, dynamicTranslate } from "./skills";
+import { createSkillPack } from "./skills";
+import { dynamicTranslate } from "./dynamic-translate";
 import { portraitStyles } from "./portraits";
 import { installChoicePresentation } from "./choices";
 import choiceStyles from "./choices.css?inline";
-import { registerLuanwu } from "./runtime";
 import { audioFiles, installVoicePlayback } from "./audio";
-import { installReconnect } from "./online";
-import * as skillAI from "./ai";
+import { skillAI } from "./ai";
 
 export const type = "extension";
 
@@ -21,12 +20,11 @@ export default function (): importExtensionConfig {
 		// 联机功能处于测试期：仅支持相同版本本体与扩展的经典身份局。
 		connect: true,
 		content() {
-			installReconnect();
 			installVoicePlayback();
 			installChoicePresentation();
 			Object.assign(lib.dynamicTranslate, dynamicTranslate);
 			// 录像先恢复定义和显示文本，后续 storage/markSkill 帧只恢复状态，不重新授权。
-			Object.assign(game.videoContent, { xxtp_luanwu_register: (player: Player, id: string) => registerLuanwu(id) });
+			Object.assign(game.videoContent, { xxtp_luanwu_register: (player: Player, id: string) => lib.skill.xxtp_rules.registerLuanwu(id) });
 			lib.namePrefix.set("下", { color: "#7dd3fc", nature: "watermm" });
 			if (!document.getElementById("xxtp-portraits")) {
 				const style = document.createElement("style");
@@ -42,6 +40,7 @@ export default function (): importExtensionConfig {
 			for (const skill of ["xxtp_rules", "xxtp_xunxun_end", "xxtp_qianxi_recycle", "xxtp_duliang_reduce", "xxtp_voice_cards", "xxtp_online_state"]) {
 				game.addGlobalSkill(skill);
 			}
+			lib.skill.xxtp_rules.installReconnect();
 		},
 		config: {
 			cover: {

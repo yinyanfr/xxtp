@@ -1,4 +1,3 @@
-import { _status, game, lib } from "noname";
 import info from "../info.json";
 
 // 制作逻辑名保持稳定；每个分支内的顺序对应原文件的两位编号，不推断文件系统顺序。
@@ -141,28 +140,7 @@ export function dieAudio(characterId: string): string[] {
 	return entries(characterId.replace(/^xxtp_/, ""), "die").map(entry => entry.path);
 }
 
-const dispatched = new WeakMap<object, Set<string>>();
-
-/** 仅供已确认的公开结算调用；同一事件/分支去重，随机结果一次选定后交给引擎广播及录像。 */
-export function playVoice(player: Player, character: string, branch: string | string[], event: object): void {
-	if (_status.video || !player.isIn() || ![player.name, player.name1, player.name2].includes(`xxtp_${character}`)) {
-		return;
-	}
-	const branches = Array.isArray(branch) ? branch : [branch];
-	const key = `${character}:${branches.join("|")}`;
-	const seen = dispatched.get(event) ?? new Set<string>();
-	if (seen.has(key)) {
-		return;
-	}
-	seen.add(key);
-	dispatched.set(event, seen);
-	const pool = branches.flatMap(branch => entries(character, branch));
-	if (!pool.length) {
-		return;
-	}
-	const { path } = pool[Math.floor(Math.random() * pool.length)];
-	game.trySkillAudio("xxtp_voice", player, true, false, { audio: path });
-}
+export const voicePools = Object.fromEntries(Object.entries(lines).map(([character, branches]) => [character, Object.fromEntries(Object.keys(branches).map(branch => [branch, entries(character, branch).map(entry => entry.path)]))]));
 
 /** 仅管理本包人声的叠加，不等待音频、不改写本体播放方法；回放使用引擎记录的完整路径。 */
 let playbackInstalled = false;
@@ -197,37 +175,3 @@ export function installVoicePlayback(): void {
 		true
 	);
 }
-
-/** 转化牌与连续出杀必须在真实用牌/打出事件中判定，不在 mod 或 AI 查询中发声。 */
-export const voiceSkills: Record<string, any> = {
-	xxtp_voice_cards: {
-		playVoice,
-		trigger: { player: ["useCard", "respond"] },
-		forced: true,
-		silent: true,
-		popup: false,
-		firstDo: true,
-		filter: event => ["sha", "jiu"].includes(event.card?.name),
-		async content(event, trigger, player) {
-			const owner = trigger.player;
-			const phase = trigger.getParent("phaseUse", true);
-			const repeated = trigger.name === "useCard" && phase?.player === owner && owner.getHistory("useCard", used => used !== trigger && used.card.name === "sha" && used.getParent("phaseUse", true) === phase).length > 0;
-			if (trigger.card.name === "sha") {
-				if (owner.hasSkill("xxtp_yijue") && repeated) {
-					playVoice(owner, "guanyu", "yijue_chain", trigger);
-				} else if (trigger.skill === "xxtp_yijue") {
-					playVoice(owner, "guanyu", "yijue_convert", trigger);
-				} else if (trigger.skill === "xxtp_wusheng") {
-					playVoice(owner, "guanyu", "wusheng_common", trigger);
-				}
-				if (owner.hasSkill("xxtp_paoxiao") && repeated) {
-					playVoice(owner, "zhangfei", "paoxiao_chain", trigger);
-				}
-			} else if (trigger.skill === "xxtp_shijiu") {
-				playVoice(owner, "zhangfei", "shijiu_convert", trigger);
-			} else if (trigger.getParent("xxtp_paoxiao_drink", true)) {
-				playVoice(owner, "zhangfei", "paoxiao_drink", trigger);
-			}
-		},
-	},
-};

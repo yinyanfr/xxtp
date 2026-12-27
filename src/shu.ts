@@ -1,20 +1,12 @@
 import { _status, game, get, lib, ui } from "noname";
-import { ambushes, clearAmbushes, recoveries, unmarkAmbush } from "./runtime";
-import { capturePublicState, syncPublicStorage } from "./online";
-import * as xai from "./ai";
-import { playVoice } from "./audio";
-
-const shaConversion = {
-	enable: ["chooseToUse", "chooseToRespond"],
-	position: "hes",
-	filterCard: true,
-	viewAs: { name: "sha" },
-	viewAsFilter: player => player.countCards("hes") > 0,
-};
 
 export const shuSkills: Record<string, any> = {
 	xxtp_yijue: {
-		...shaConversion,
+		enable: ["chooseToUse", "chooseToRespond"],
+		position: "hes",
+		filterCard: true,
+		viewAs: { name: "sha" },
+		viewAsFilter: player => player.countCards("hes") > 0,
 		mod: {
 			targetInRange(card, player) {
 				if (card.name === "sha" && get.color(card, player) === "black") {
@@ -37,9 +29,9 @@ export const shuSkills: Record<string, any> = {
 		},
 		async content(event, trigger, player) {
 			player.awakenSkill("xxtp_danxin");
-			syncPublicStorage(player, "xxtp_danxin");
+			lib.skill.xxtp_rules.syncPublicStorage(player, "xxtp_danxin");
 			await player.gainMaxHp(1);
-			const choice = player.isDamaged() && (player.hp <= 2 || -xai.loseHpValue(player, player) > xai.drawValue(player, player, 2)) ? 0 : 1;
+			const choice = player.isDamaged() && (player.hp <= 2 || -lib.skill.xxtp_rules.xxtpAI.loseHpValue(player, player) > lib.skill.xxtp_rules.xxtpAI.drawValue(player, player, 2)) ? 0 : 1;
 			const result = await player
 				.chooseControl({ controls: ["回复体力", "摸两张牌"], prompt: "丹心：回复1点体力或摸两张牌", ai: () => get.event().xxtp_choice })
 				.set("xxtp_choice", choice)
@@ -50,8 +42,8 @@ export const shuSkills: Record<string, any> = {
 				await player.draw(2);
 			}
 			await player.changeSkills(["xxtp_mashu", "xxtp_wusheng"], ["xxtp_yijue"]);
-			capturePublicState();
-			playVoice(player, "guanyu", "danxin_awaken", event);
+			lib.skill.xxtp_rules.capturePublicState();
+			lib.skill.xxtp_voice_cards.playVoice(player, "guanyu", "danxin_awaken", event);
 		},
 	},
 	xxtp_mashu: {
@@ -59,8 +51,10 @@ export const shuSkills: Record<string, any> = {
 		mod: { globalFrom: (from, to, distance) => distance - 1 },
 	},
 	xxtp_wusheng: {
-		...shaConversion,
+		enable: ["chooseToUse", "chooseToRespond"],
+		position: "hes",
 		filterCard: (card, player) => get.color(card, player) === "red",
+		viewAs: { name: "sha" },
 		viewAsFilter: player => player.hasCard(card => get.color(card, player) === "red", "hes"),
 		mod: {
 			targetInRange(card, player) {
@@ -158,52 +152,54 @@ export const shuSkills: Record<string, any> = {
 				}
 				const target = result.targets[0];
 				const card = result.cards[0];
-				if (!player.getCards("h").includes(card) || target === player || !target.isIn() || ambushes.has(target)) {
+				if (!player.getCards("h").includes(card) || target === player || !target.isIn() || lib.skill.xxtp_rules.ambushes.has(target)) {
 					continue;
 				}
 				const color = get.color(card, false);
 				await player.lose({ cards: [card], position: ui.special, toStorage: true, visible: false });
 				// 失牌触发结算后再次检查目标，不能把标记留在死亡角色身上。
-				if (!player.isIn() || !target.isIn() || !player.hasSkill("xxtp_qianxi") || ambushes.has(target)) {
+				if (!player.isIn() || !target.isIn() || !player.hasSkill("xxtp_qianxi") || lib.skill.xxtp_rules.ambushes.has(target)) {
 					await game.cardsDiscard([card]);
 					continue;
 				}
 				const entry = { owner: player, card };
-				ambushes.set(target, entry);
-				xai.rememberAmbush(entry, color || "");
+				lib.skill.xxtp_rules.ambushes.set(target, entry);
+				lib.skill.xxtp_rules.xxtpAI.rememberAmbush(entry, color || "");
 				target.storage.xxtp_qianxi_mark = true;
-				syncPublicStorage(target, "xxtp_qianxi_mark");
+				lib.skill.xxtp_rules.syncPublicStorage(target, "xxtp_qianxi_mark");
 				target.markSkill("xxtp_qianxi_mark");
-				capturePublicState();
-				playVoice(player, "madai", "qianxi_set", event);
+				lib.skill.xxtp_rules.capturePublicState();
+				lib.skill.xxtp_voice_cards.playVoice(player, "madai", "qianxi_set", event);
 			}
 		},
-		onremove: clearAmbushes,
+		onremove(player) {
+			lib.skill.xxtp_rules.clearAmbushes(player);
+		},
 		group: ["xxtp_qianxi_intercept", "xxtp_qianxi_heal"],
 	},
 	xxtp_qianxi_intercept: {
 		trigger: { global: ["useCard", "respond"] },
-		check: (event, player) => xai.ambushCheck(event, player),
+		check: (event, player) => lib.skill.xxtp_rules.xxtpAI.ambushCheck(event, player),
 		filter(event, player) {
-			return ambushes.get(event.player)?.owner === player && event.player !== _status.currentPhase && ["red", "black"].includes(get.color(event.card, event.player) || "");
+			return lib.skill.xxtp_rules.ambushes.get(event.player)?.owner === player && event.player !== _status.currentPhase && ["red", "black"].includes(get.color(event.card, event.player) || "");
 		},
 		async content(event, trigger, player) {
 			const target = trigger.player;
-			const entry = ambushes.get(target);
+			const entry = lib.skill.xxtp_rules.ambushes.get(target);
 			if (!entry || entry.owner !== player) {
 				return;
 			}
-			ambushes.delete(target);
-			unmarkAmbush(target);
+			lib.skill.xxtp_rules.ambushes.delete(target);
+			lib.skill.xxtp_rules.unmarkAmbush(target);
 			await player.showCards([entry.card], "潜袭");
 			const color = get.color(trigger.card, target);
 			const same = get.color(entry.card, false) === color;
-			playVoice(player, "madai", same ? "qianxi_match" : "qianxi_mismatch", event);
+			lib.skill.xxtp_voice_cards.playVoice(player, "madai", same ? "qianxi_match" : "qianxi_mismatch", event);
 			await game.cardsDiscard([entry.card]);
 			if (same) {
 				target.addTempSkill("xxtp_qianxi_block", "phaseAfter");
 				target.markAuto("xxtp_qianxi_block", [color]);
-				capturePublicState();
+				lib.skill.xxtp_rules.capturePublicState();
 				if (trigger.name === "useCard") {
 					trigger.all_excluded = true;
 					trigger.excluded.addArray(trigger.targets);
@@ -219,15 +215,15 @@ export const shuSkills: Record<string, any> = {
 					trigger.cancel();
 				}
 			} else if (trigger.cards?.length) {
-				recoveries.push({ owner: player, use: trigger, cards: trigger.cards.slice() });
+				lib.skill.xxtp_rules.recoveries.push({ owner: player, use: trigger, cards: trigger.cards.slice() });
 			}
 		},
 	},
 	xxtp_qianxi_heal: {
 		trigger: { global: "recoverAfter" },
-		check: (event, player) => xai.ambushHeal(event, player, event.xxtp_qianxi_heal_owner_turn),
+		check: (event, player) => lib.skill.xxtp_rules.xxtpAI.ambushHeal(event, player, event.xxtp_qianxi_heal_owner_turn),
 		filter(event, player) {
-			const owned = ambushes.get(event.player)?.owner === player;
+			const owned = lib.skill.xxtp_rules.ambushes.get(event.player)?.owner === player;
 			if (owned) {
 				// 触发瞬间的当前回合决定摸牌数，不能受确认期间回合变化影响。
 				event.xxtp_qianxi_heal_owner_turn ??= _status.currentPhase === player;
@@ -235,16 +231,16 @@ export const shuSkills: Record<string, any> = {
 			return owned;
 		},
 		async content(event, trigger, player) {
-			const entry = ambushes.get(trigger.player);
+			const entry = lib.skill.xxtp_rules.ambushes.get(trigger.player);
 			if (!entry || entry.owner !== player) {
 				return;
 			}
 			const count = (trigger.xxtp_qianxi_heal_owner_turn ?? _status.currentPhase === player) ? 2 : 1;
-			ambushes.delete(trigger.player);
-			unmarkAmbush(trigger.player);
+			lib.skill.xxtp_rules.ambushes.delete(trigger.player);
+			lib.skill.xxtp_rules.unmarkAmbush(trigger.player);
 			await game.cardsDiscard([entry.card]);
 			await player.draw(count);
-			playVoice(player, "madai", "qianxi_heal", event);
+			lib.skill.xxtp_voice_cards.playVoice(player, "madai", "qianxi_heal", event);
 		},
 	},
 };

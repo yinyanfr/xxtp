@@ -3,8 +3,9 @@ import { shuSkills } from "./shu";
 import { wuSkills } from "./wu";
 import { qunSkills } from "./qun";
 import { runtimeSkills } from "./runtime";
-import { installSkillAI } from "./ai";
-import { audioTranslate, skillAudio, voiceSkills } from "./audio";
+import { skillAI } from "./ai";
+import { audioTranslate, skillAudio } from "./audio";
+import { voiceSkills } from "./voice";
 
 // 当前展示与结算依据 v3 及李典联动补丁；原稿和试玩补丁保留用于追溯。
 const skillDescriptions = {
@@ -131,17 +132,17 @@ const helperNames = {
 /** 注册十二名武将的技能、独立引用技能、AI 及隐藏规则辅助技能。 */
 export function createSkillPack(): NonNullable<PackageData["skill"]> {
 	const skills = { ...weiSkills, ...shuSkills, ...wuSkills, ...qunSkills, ...runtimeSkills, ...voiceSkills };
-	installSkillAI(skills);
+	skillAI.installSkillAI(skills);
 	return {
 		// 详情页读取 audio 元数据展示台词；游戏内仍由 playVoice 按真实分支精确播放。
-		// logSkill 传入任意参数时 logAudio 返回 false，避免宿主再随机播放一份。
+		// logSkill 第五参数必须是传给 logAudio 的参数数组；空数组使默认音频为空，避免宿主再随机播放一份。
 		skill: Object.fromEntries(
 			Object.entries(skills).map(([id, skill]) => [
 				id,
 				{
 					...skill,
 					audio: skillAudio[id]?.length ? skillAudio[id] : false,
-					...(skillAudio[id]?.length ? { logAudio: () => false } : {}),
+					...(skillAudio[id]?.length ? { logAudio: () => [] } : {}),
 				},
 			])
 		),
@@ -159,13 +160,3 @@ export function createSkillPack(): NonNullable<PackageData["skill"]> {
 		]),
 	};
 }
-
-/** 天香第二项永久失去时，实际提示与合法性保持一致。 */
-export const dynamicTranslate = {
-	xxtp_tianxiang(player: Player): string {
-		if (player.storage.xxtp_piaoling_choice === "give") {
-			return "当你受到伤害时，你可以弃置一张红桃牌，防止此伤害。<br>〖飘零〗：已永久失去第二项效果。";
-		}
-		return skillDescriptions.xxtp_tianxiang.description;
-	},
-};
