@@ -1,5 +1,28 @@
 # 更新日志
 
+## 0.6.0 — 2026-12-28
+
+本版修复 0.5.1 引入的技能默认语音参数错误，并收敛技能、AI 与动态描述回调的模块作用域，提升新版宿主规则下的联机与重连可靠性。不修改技能规则、体力、势力、次数、卡面文字、数值、源立绘或语音文件；联机继续处于测试期。
+
+### 修复
+
+- 修复部分技能在真实事件中调用 `logSkill` 时将普通对象作为第五参数传入的问题。宿主会将该参数当作音频参数数组展开，导致异常并中断后续技能效果；现统一传入空数组，由 `logAudio` 返回空目录禁用宿主默认自动播放，正常分支语音仍由 `lib.skill.xxtp_voice_cards.playVoice` 按真实结算分支播放。
+- 修复联机远端或重连后技能回调可能因函数体序列化而丢失模块顶层绑定的风险。技能、AI 与动态描述回调只引用宿主全局对象或 `lib.skill` 上的助手，不再捕获模块顶层常量、状态或辅助函数。
+
+### 工程与联机
+
+- 共享运行时状态、选择窗口、重连快照与助手集中至全局规则技能 `lib.skill.xxtp_rules`；语音池与去重挂载至 `lib.skill.xxtp_voice_cards`；AI 统一为 `xxtp_rules.xxtpAI` 单对象，所有跨函数调用与状态均经该对象访问。
+- 动态描述改读 `lib.translate.xxtp_tianxiang_info`，不再捕获模块常量；模块作用域只剩目标导出。删除已清空的 `src/online.ts`、`src/lidian-state.ts`、`src/lidian-memory.ts`、`src/choice.ts`，相关实现归入 `src/runtime.ts`、`src/voice.ts`、`src/dynamic-translate.ts`、`src/ai.ts` 与 `src/skills.ts`，README 与工程文档同步路径说明。
+- 重连恢复回调注册移至 `arenaReady`，保证在技能注册后、任何联机连接建立前写入 `_status.postReconnect.xxtp`；继续通过公开 storage 白名单恢复状态，不广播隐藏实体牌或私有记忆。
+
+### 验证与边界
+
+- 三批联机冒烟（`logSkill` 修复、模块作用域整改、AI 对象化后）均为 2/2 完成、C 类、控制台异常 0，覆盖天香、奋命、丹心、咆哮、英魂等路径。
+- 真实 Chrome 页面确认 `arenaReady` 后全局技能与 `xxtpAI` 已注册，`_status.postReconnect.xxtp` 为可序列化的长度 3 数组；经宿主 `get.stringifiedResult`／`get.parsedResult` 往返后回调仍可调用，空公开状态执行无异常。
+- `pnpm lint`、改动源码 Prettier、`pnpm build`、`pnpm site:build` 与 `git diff --check` 通过。完整真实 WebSocket 客机断线重连、转托管及录像回放仍待专项验收；移动端实机、双将／窄屏人工查看、逐句听审与李典／陈武＆董袭冻结 A/B 亦未完成。常规全仓库 TypeScript 检查继续受本体类型接入问题阻断。
+- 下载 Release 附件 `xxtp-0.6.0.zip`，通过游戏扩展菜单导入、启用并重启；不要使用 GitHub 自动生成的源码压缩包。升级前结束当前对局，联机各端一起升级。
+- 图片使用已确认的原创交付素材，保留原始像素与长宽比；91 条配音沿用既有成品，来源 **elevenlabs.io**（生成时为 **Free 计划**，不含商用许可），适用条款及音色来源边界见随包 `AUDIO-LICENSE-NOTICE.md`。
+
 ## 0.5.1 — 2026-12-27
 
 本版整合李典忘隙 AI 修复、对局头像与技能选择窗口、武将详情台词接入、陈武＆董袭奋命／断绁 AI 修正，以及武将图鉴介绍书扩充。不修改技能规则、体力、势力、数值、源立绘或语音文件；联机继续处于测试期。
