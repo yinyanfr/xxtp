@@ -13,7 +13,7 @@ export function portraitStyles(assetURL: string): string {
 			declarations.unshift(`background-image: url("${assetURL}extension/${info.name}/image/xxtp/avatars/${avatars.revision}/${character.avatar}") !important`, "background-size: cover !important");
 		}
 		rules.push(`${targets.join(",\n")} {\n\t${declarations.join(";\n\t")};\n}`);
-		if (["chenwu_dongxi.jpg", "lijue_guosi.jpg"].includes(character.source)) {
+		if (["chenwu_dongxi.webp", "lijue_guosi.webp"].includes(character.source)) {
 			rules.push(`${targets.map(target => target.replace(".player > ", ".player.fullskin2 > ")).join(",\n")} {\n\tbackground-position: center top !important;\n\tbackground-size: 100% auto !important;\n\tbackground-repeat: no-repeat !important;\n}`);
 		}
 	}

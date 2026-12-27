@@ -2,18 +2,18 @@
 
 ## 0.6.1 — 2026-12-28
 
-本版将发布用立绘、封面与派生对局头像改为 JPG，以缩小扩展安装包与图鉴站点体积；不改变技能规则、体力、势力、次数、卡面文字、数值、源 PNG 或语音文件，联机继续处于测试期。
+本版将发布用立绘、封面、派生对局头像与标记改为同尺寸 WebP（质量 90，去除元数据），以缩小扩展安装包与图鉴站点体积；不改变技能规则、体力、势力、次数、卡面文字、数值、源 PNG 或语音文件，联机继续处于测试期。
 
 ### 图片与体积
 
-- 保留 `assets/下限突破-标题理念与美术资源最终版/` 的源 PNG，新增 `scripts/build-images.mjs`（`pnpm images:build`）将 12 张立绘与 1 张封面以 ImageMagick `-strip -interlace Plane -sampling-factor 4:2:0 -quality 88` 转为 `assets/下限突破-发布图片-v1/` 的 JPG，保持 1024×1536 与 1536×1024 尺寸及长宽比。
-- `scripts/build-avatars.mjs` 改为从源 PNG 裁剪并直接生成 11 张 JPG 对局头像，`avatar.json` 的 `source` 与 `avatar` 字段改为发布 JPG 文件名；扩展与网站均改用 JPG 发布目录，角色立绘、封面与头像选择器路径同步改为 `.jpg`。带透明通道的 8 张技能标记继续保留 PNG。
-- 发布工作流校验 12 张立绘 JPG、11 张头像 JPG 与 1 张封面 JPG。扩展构建目录由 65.14 MB 降至 17.47 MB，按发布流程压缩的 ZIP 由约 63.3 MB 降至约 16.4 MB；图鉴站点输出由 44 MB 降至 8.29 MB。
+- 源 PNG 保留在 `assets/下限突破-标题理念与美术资源最终版/`、`assets/下限突破-美术素材-v2/markers/` 及对局头像裁剪源中，不覆盖原图。新增 `scripts/build-images.mjs`（`pnpm images:build`）将 12 张立绘、1 张封面与 8 张标记以 ImageMagick `-strip -quality 90` 转为 `assets/下限突破-发布图片-v1/` 的同尺寸 WebP；立绘保持 1024×1536、封面保持 1536×1024、标记保持 1254×1254 并保留透明通道，全部去除 EXIF／XMP／ICC 元数据。
+- `scripts/build-avatars.mjs` 改为从源 PNG 裁剪并直接生成 11 张 1024×1536 WebP 对局头像，`avatar.json` 的 `source` 与 `avatar` 字段改为发布 WebP 文件名；扩展与网站均改用 WebP 发布目录，角色立绘、封面与头像选择器路径同步改为 `.webp`。
+- 发布工作流校验 12 张立绘、11 张头像、1 张封面与 8 张标记 WebP，并断言 `image/` 下不再包含 PNG 或 JPG。扩展构建目录由 65.14 MB 降至 11.80 MB，按发布流程压缩的 ZIP 由约 63.3 MB 降至约 11.4 MB；图鉴站点输出由 44 MB 降至 7.81 MB。
 
 ### 工程与验证
 
-- README 与工程文档同步记录发布 JPG 的生成脚本、目录和资源路径；`artwork.json` 增加发布目录字段，源码与美术源文件保持独立。
-- `pnpm lint`、改动文件 Prettier、`pnpm build`、`pnpm site:build` 与 `git diff --check` 通过；构建与网站产物中引用的图片路径全部存在，源 PNG 未被改动。未修改技能规则或音频；既有联机、移动端、人工听审与批量平衡验收边界延续 0.6.0 记录。
+- README 与工程文档同步记录发布 WebP 的生成脚本、目录和资源路径；`artwork.json` 增加发布目录字段，源码与美术源文件保持独立。
+- `pnpm lint`、改动文件 Prettier、`pnpm build`、`pnpm site:build` 与 `git diff --check` 通过；构建与网站产物中引用的图片路径全部存在，尺寸、透明通道与无元数据检查通过，源 PNG 未被改动。未修改技能规则或音频；既有联机、移动端、人工听审与批量平衡验收边界延续 0.6.0 记录。
 - 下载 Release 附件 `xxtp-0.6.1.zip`，通过游戏扩展菜单导入、启用并重启；不要使用 GitHub 自动生成的源码压缩包。升级前结束当前对局，联机各端一起升级。
 - 图片使用已确认的原创交付素材，源 PNG 保留；91 条配音沿用既有成品，来源 **elevenlabs.io**（生成时为 **Free 计划**，不含商用许可），适用条款及音色来源边界见随包 `AUDIO-LICENSE-NOTICE.md`。
 

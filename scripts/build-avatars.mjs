@@ -14,7 +14,7 @@ for (const character of manifest.characters) {
 	}
 	const { x, y, width } = character.crop;
 	const height = Math.round((width * 3) / 2);
-	const source = join(sourceRoot, character.source.replace(/\.jpg$/, ".png"));
-	execFileSync("magick", [source, "-crop", `${width}x${height}+${x}+${y}`, "+repage", "-filter", "Lanczos", "-resize", "1024x1536", "-strip", "-interlace", "Plane", "-sampling-factor", "4:2:0", "-quality", "88", join(outputRoot, character.avatar)], { stdio: "inherit" });
+	const source = join(sourceRoot, character.source.replace(/\.webp$/, ".png"));
+	execFileSync("magick", [source, "-crop", `${width}x${height}+${x}+${y}`, "+repage", "-filter", "Lanczos", "-resize", "1024x1536", "-strip", "-quality", "90", join(outputRoot, character.avatar)], { stdio: "inherit" });
 }
 console.log(`已生成 ${manifest.characters.filter(character => character.avatar).length} 张对局头像 → ${outputRoot}`);

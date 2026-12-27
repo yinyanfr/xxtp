@@ -1,43 +1,43 @@
 {
 	"revision": "v1",
 	"source": "assets/下限突破-标题理念与美术资源最终版/portraits",
-	"note": "仅用于对局座位头像；source 与 avatar 为发布 JPG 文件名，裁剪源为同名完整 PNG。裁剪框使用源图像素，等比裁切后缩放回 1024x1536，不修改原始立绘。",
+	"note": "仅用于对局座位头像；source 与 avatar 为发布 WebP 文件名，裁剪源为同名完整 PNG。裁剪框使用源图像素，等比裁切后缩放回 1024x1536，不修改原始立绘。",
 	"characters": [
 		{
 			"id": "xxtp_lidian",
-			"source": "lidian.jpg",
-			"avatar": "lidian.jpg",
+			"source": "lidian.webp",
+			"avatar": "lidian.webp",
 			"crop": { "x": 250, "y": 80, "width": 760 },
 			"position": "center 24%",
 			"reason": "原图左侧为同僚，对局头像聚焦右侧李典，保留脸部、肩甲及交代身份的手势。"
 		},
 		{
 			"id": "xxtp_xiahoudun",
-			"source": "xiahou_dun.jpg",
-			"avatar": "xiahou_dun.jpg",
+			"source": "xiahou_dun.webp",
+			"avatar": "xiahou_dun.webp",
 			"crop": { "x": 92, "y": 120, "width": 840 },
 			"position": "center 26%",
 			"reason": "保留独目、披风与援手动作，减少外围战场及下半身。"
 		},
 		{
 			"id": "xxtp_xuchu",
-			"source": "xuchu.jpg",
-			"avatar": "xuchu.jpg",
+			"source": "xuchu.webp",
+			"avatar": "xuchu.webp",
 			"crop": { "x": 152, "y": 120, "width": 720 },
 			"position": "center 24%",
 			"reason": "原图全身较远，放大赤裸上身、兵刃与头部，保留马首作为叙事边缘。"
 		},
 		{
 			"id": "xxtp_guanyu",
-			"source": "guanyu.jpg",
-			"avatar": "guanyu.jpg",
+			"source": "guanyu.webp",
+			"avatar": "guanyu.webp",
 			"crop": { "x": 140, "y": 40, "width": 780 },
 			"position": "center 24%",
 			"reason": "裁去两侧城墙远景，保留赤兔、长髯与红甲主体。"
 		},
 		{
 			"id": "xxtp_zhangfei",
-			"source": "zhangfei.jpg",
+			"source": "zhangfei.webp",
 			"avatar": null,
 			"crop": null,
 			"position": "center 24%",
@@ -45,56 +45,56 @@
 		},
 		{
 			"id": "xxtp_madai",
-			"source": "madai.jpg",
-			"avatar": "madai.jpg",
+			"source": "madai.webp",
+			"avatar": "madai.webp",
 			"crop": { "x": 82, "y": 90, "width": 860 },
 			"position": "center 24%",
 			"reason": "保留侧脸、红披风与藏锋姿态，减少山石及画面边缘空白。"
 		},
 		{
 			"id": "xxtp_sunjian",
-			"source": "sunjian.jpg",
-			"avatar": "sunjian.jpg",
+			"source": "sunjian.webp",
+			"avatar": "sunjian.webp",
 			"crop": { "x": 142, "y": 50, "width": 740 },
 			"position": "center 24%",
 			"reason": "放大头部、绿甲与狮盾，保留挥刀动作并减少远处城墙。"
 		},
 		{
 			"id": "xxtp_xiaoqiao",
-			"source": "xiaoqiao.jpg",
-			"avatar": "xiaoqiao.jpg",
+			"source": "xiaoqiao.webp",
+			"avatar": "xiaoqiao.webp",
 			"crop": { "x": 140, "y": 100, "width": 720 },
 			"position": "center 24%",
 			"reason": "原图坐姿包含较多庭院与裙摆，放大脸部、发饰与花枝，保留持花手势。"
 		},
 		{
 			"id": "xxtp_chenwu_dongxi",
-			"source": "chenwu_dongxi.jpg",
-			"avatar": "chenwu_dongxi.jpg",
+			"source": "chenwu_dongxi.webp",
+			"avatar": "chenwu_dongxi.webp",
 			"crop": { "x": 62, "y": 60, "width": 900 },
 			"position": "center 22%",
 			"reason": "双人构图须同时保留两名武将的头部与上身；仅做有限裁切，窄双将栏位另保持完整宽度适配。"
 		},
 		{
 			"id": "xxtp_huaxiong",
-			"source": "huaxiong.jpg",
-			"avatar": "huaxiong.jpg",
+			"source": "huaxiong.webp",
+			"avatar": "huaxiong.webp",
 			"crop": { "x": 210, "y": 130, "width": 640 },
 			"position": "center 26%",
 			"reason": "原图远距离全身与雪景占比大，放大头部、紫袍与肩甲，保留持戟主体。"
 		},
 		{
 			"id": "xxtp_yuanshu",
-			"source": "yuanshu.jpg",
-			"avatar": "yuanshu.jpg",
+			"source": "yuanshu.webp",
+			"avatar": "yuanshu.webp",
 			"crop": { "x": 180, "y": 110, "width": 700 },
 			"position": "center 24%",
 			"reason": "放大冕服、面部与玉玺，减少王座下方及两侧环境。"
 		},
 		{
 			"id": "xxtp_lijue_guosi",
-			"source": "lijue_guosi.jpg",
-			"avatar": "lijue_guosi.jpg",
+			"source": "lijue_guosi.webp",
+			"avatar": "lijue_guosi.webp",
 			"crop": { "x": 62, "y": 60, "width": 900 },
 			"position": "center 22%",
 			"reason": "双人构图保留两人头部、披风与兵器，减少殿内远景；窄双将栏位保持完整宽度适配。"

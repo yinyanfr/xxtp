@@ -84,9 +84,12 @@ jobs:
                       assert (root / name).is_file(), name
                   assert json.loads((root / 'info.json').read_text())['version'] == os.environ['VERSION']
                   assert len(list((root / 'audio').rglob('*.mp3'))) == 91
-                  assert len(list((root / 'image/xxtp/portraits').rglob('*.jpg'))) == 12
-                  assert len(list((root / 'image/xxtp/avatars').rglob('*.jpg'))) == 11
-                  assert len(list((root / 'image/xxtp/cover').rglob('*.jpg'))) == 1
+                  assert len(list((root / 'image/xxtp/portraits').rglob('*.webp'))) == 12
+                  assert len(list((root / 'image/xxtp/avatars').rglob('*.webp'))) == 11
+                  assert len(list((root / 'image/xxtp/cover').rglob('*.webp'))) == 1
+                  assert len(list((root / 'image/xxtp/markers').rglob('*.webp'))) == 8
+                  assert not list((root / 'image').rglob('*.png'))
+                  assert not list((root / 'image').rglob('*.jpg'))
                   archive = pathlib.Path(f"output/xxtp-{os.environ['VERSION']}.zip")
                   with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
                       for file in sorted(root.rglob('*')):
