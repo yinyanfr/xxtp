@@ -394,6 +394,20 @@ function lidianRelation(player: Player, target: Player): number {
 	return relation(player, target);
 }
 
+const WANGXI_EPSILON = 0.05;
+const WANGXI_ACTIVE_BRANCH = "摸牌交牌";
+const WANGXI_BOTTOM_BRANCH = "对方获底牌";
+const WANGXI_CANCEL = "cancel2";
+
+/** 只按公开身份、公开行为及接近中立的有限证据区分明确敌友，不读取隐藏身份。 */
+function lidianEnemy(player: Player, target: Player): boolean {
+	return target.identityShown || target === game.zhu ? lidianRelation(player, target) <= -0.35 : lidianRelation(player, target) <= -0.5;
+}
+
+function lidianFriend(player: Player, target: Player): boolean {
+	return lidianRelation(player, target) >= 0.2;
+}
+
 /** 只接受本人的牌或合法观看的牌；对收牌者只查询公开状态和转换能力。 */
 function lidianCardValue(card: Card, target: Player): number {
 	let value = cardCost(card, target) / 5;
@@ -408,11 +422,71 @@ function lidianCardValue(card: Card, target: Player): number {
 	return value * (target.countCards("h") === 0 ? 1.25 : target.countCards("h") > target.hp + 2 ? 0.65 : 1);
 }
 
+/** 依据公开装备、技能、当前回合和血线估计目标即刻利用新牌的风险。 */
+function wangxiTargetPressure(player: Player, target: Player): number {
+	if (!lidianEnemy(player, target) || !target.isIn()) {
+		return 0;
+	}
+	const current = target === _status.currentPhase;
+	let pressure = 0;
+	const crossbow = target.getCards("e").some(card => get.name(card, target) === "zhuge");
+	const potentialSha = shaCount(player, target);
+	if (current && potentialSha > 0) {
+		pressure += Math.min(1.2, potentialSha * (crossbow ? 0.65 : 0.35));
+	}
+	if (crossbow) {
+		pressure += current ? 0.7 : 0.2;
+	}
+	if (target.hasSkill("xxtp_yijue") || target.hasSkill("xxtp_wusheng") || target.hasSkill("wusheng")) {
+		pressure += 0.25;
+	}
+	return Math.min(pressure, 2.3);
+}
+
+function offensiveCard(card: Card, target: Player): boolean {
+	const name = get.name(card, target);
+	return ["sha", "jiu", "juedou", "guohe", "shunshou", "lebu", "bingliang", "wuxie"].includes(name) || get.subtype(card, target) === "equip1" || name === "zhuge";
+}
+
+function defensiveCard(card: Card, target: Player): boolean {
+	const name = get.name(card, target);
+	return ["shan", "tao", "wuxie"].includes(name) || get.subtype(card, target) === "equip2";
+}
+
+/** 收牌者实际能利用的价值：敌方计入进攻/保命反噬，友方计入补牌和技能配合。 */
+function lidianRecipientValue(card: Card, player: Player, target: Player): number {
+	let value = lidianCardValue(card, target);
+	const side = lidianRelation(player, target);
+	const pressure = wangxiTargetPressure(player, target);
+	if (side < 0) {
+		if (offensiveCard(card, target)) {
+			value += pressure * (cardIsSharableAttack(card, target) ? 1 : 0.45);
+		}
+		if (defensiveCard(card, target) && target.hp <= 2) {
+			value += 0.45;
+		}
+	} else if (side > 0) {
+		if (offensiveCard(card, target) && target === _status.currentPhase && target.countCards("h") < Math.max(2, target.hp)) {
+			value += 0.2;
+		}
+		if (defensiveCard(card, target) && target.hp <= 2) {
+			value += 0.25;
+		}
+	}
+	return value;
+}
+
+function cardIsSharableAttack(card: Card, target: Player): boolean {
+	const name = get.name(card, target);
+	return name === "sha" || name === "jiu" || name === "juedou" || get.subtype(card, target) === "equip1" || target.hasSkill("xxtp_yijue") || target.hasSkill("xxtp_wusheng") || target.hasSkill("wusheng");
+}
+
 function lidianBottomValue(player: Player, target: Player, bottom: Card[]): number {
 	const known = bottom.slice(0, 2);
 	const side = lidianRelation(player, target);
 	const unknown = Math.abs(drawValue(target, target, 2 - known.length));
-	return side * (known.reduce((sum, card) => sum + lidianCardValue(card, target), 0) + unknown);
+	const knownValue = known.reduce((sum, card) => sum + lidianRecipientValue(card, player, target), 0);
+	return side * (knownValue + unknown);
 }
 
 /** 实际交牌与摸二交一计划共用边际评价，不限定为新摸到的牌。 */
@@ -425,33 +499,63 @@ export function wangxiGiveScore(card: Card, player: Player, target: Player): num
 	if (player.hp <= 2 && ["tao", "shan", "jiu"].includes(name || "") && player.getCards("h").filter(current => get.name(current, player) === name).length <= 1) {
 		cost += 1.5;
 	}
-	return lidianRelation(player, target) * lidianCardValue(card, target) - cost;
+	return lidianRelation(player, target) * lidianRecipientValue(card, player, target) - cost;
+}
+
+function unknownWangxiGiveScore(player: Player, target: Player): number {
+	const side = lidianRelation(player, target);
+	if (side < -0.2) {
+		return side * (1 + wangxiTargetPressure(player, target) * 0.65) - 1;
+	}
+	return side - 1;
 }
 
 function wangxiScores(player: Player, target: Player, bottom = lidianBottom(player), active = false): number[] {
 	if (!player || !target || player === target || !player.isIn() || !target.isIn()) {
-		return [-10, -10, 0];
+		return [-10, -Infinity, 0];
 	}
 	const side = lidianRelation(player, target);
 	const transfer = player.getCards("he").map(card => wangxiGiveScore(card, player, target));
 	// 现有牌之外仍可交出新摸牌；未知牌只按期望计，不提前访问牌堆。
-	const give = Math.max(side - 1, ...transfer);
+	const give = Math.max(unknownWangxiGiveScore(player, target), ...transfer);
 	const share = drawValue(player, player, 2) + give;
 	let bottomValue = lidianBottomValue(player, target, bottom);
-	if (!active && bottom.length && xunxunReady(get.event(), player)) {
-		const reserved = Math.max(0, ...game.filterPlayer(current => current !== player).map(current => lidianBottomValue(player, current, bottom)));
-		// 当前给牌若不如保留给结束阶段的受益人，计入有界机会成本，不禁止原伤害分支。
-		bottomValue -= Math.max(0, reserved - bottomValue) * 0.5;
+	// 明确敌方禁止单向补二；身份未明时也不以未知为理由默认援助。
+	if (!lidianEnemy(player, target) && lidianFriend(player, target)) {
+		if (!active && bottom.length && xunxunReady(get.event(), player)) {
+			const reserved = Math.max(0, ...game.filterPlayer(current => current !== player).map(current => lidianBottomValue(player, current, bottom)));
+			// 当前给牌若不如保留给结束阶段的受益人，计入有界机会成本，不禁止原伤害分支。
+			bottomValue -= Math.max(0, reserved - bottomValue) * 0.5;
+		}
+	} else {
+		bottomValue = -Infinity;
 	}
 	return [share, bottomValue, 0];
 }
 
-export function wangxiChoice(player: Player, target: Player, active = false): number {
-	return bestIndex(wangxiScores(player, target, lidianBottom(player), active));
+export function wangxiPlan(player: Player, target: Player, active = false, bottom = lidianBottom(player)): { control: string; value: number } {
+	const scores = wangxiScores(player, target, bottom, active);
+	let control = WANGXI_CANCEL;
+	let value = 0;
+	for (const [index, action] of [WANGXI_ACTIVE_BRANCH, WANGXI_BOTTOM_BRANCH].entries()) {
+		if (Number.isFinite(scores[index]) && scores[index] > value) {
+			value = scores[index];
+			control = action;
+		}
+	}
+	if (value <= WANGXI_EPSILON) {
+		return { control: WANGXI_CANCEL, value: 0 };
+	}
+	return { control, value };
+}
+
+export function wangxiChoice(player: Player, target: Player, active = false): string {
+	return wangxiPlan(player, target, active).control;
 }
 
 export function wangxiTargetValue(player: Player, target: Player): number {
-	return Math.max(...wangxiScores(player, target, lidianBottom(player), true).slice(0, 2));
+	const plan = wangxiPlan(player, target, true);
+	return plan.control === WANGXI_CANCEL ? -1 : plan.value;
 }
 
 function xunxunReselectValue(player: Player): number {
@@ -461,10 +565,10 @@ function xunxunReselectValue(player: Player): number {
 /** 结束阶段只比较期望与本人底牌记忆；选择重新选牌之前不观看新四张。 */
 export function xunxunEndPlan(player: Player): { control: string; value: number } {
 	let value = Math.max(0, xunxunReselectValue(player));
-	let control = value > 0 ? "重新选牌" : "cancel2";
+	let control = value > WANGXI_EPSILON ? "重新选牌" : "cancel2";
 	for (const target of game.filterPlayer(current => current !== player)) {
-		const candidate = wangxiTargetValue(player, target);
-		if (candidate > value + 0.05) {
+		const candidate = wangxiPlan(player, target, true).value;
+		if (candidate > value + WANGXI_EPSILON) {
 			value = candidate;
 			control = "主动忘隙";
 		}
@@ -506,7 +610,7 @@ export function xunxunMove(list: any[], player: Player): Card[][] {
 			}
 			const support = Math.max(0, ...game.filterPlayer(target => target !== player).map(target => lidianBottomValue(player, target, known)));
 			if (!gain.length && delayAllowed) {
-				const active = Math.max(0, ...game.filterPlayer(target => target !== player).map(target => Math.max(...wangxiScores(player, target, known, true))));
+				const active = Math.max(0, ...game.filterPlayer(target => target !== player).map(target => wangxiPlan(player, target, true, known).value));
 				const immediateNeed = cards.some(card => ["tao", "shan"].includes(get.name(card, player) || "")) && player.hp <= 2 && hand <= 2 ? 1.5 : 0;
 				score += safety * Math.max(xunxunReselectValue(player), active) - 0.3 - immediateNeed;
 			} else {

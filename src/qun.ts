@@ -3,6 +3,7 @@ import { clearGrain, deferXiongsuan, grain, grainCards, grainCount, luanwuAvaila
 import { capturePublicState, syncPublicStorage } from "./online";
 import * as xai from "./ai";
 import { playVoice } from "./audio";
+import { chooseSkillOption } from "./choice";
 
 function factions(): number {
 	return new Set(game.filterPlayer().map(player => player.group)).size;
@@ -40,7 +41,7 @@ export const qunSkills: Record<string, any> = {
 						return;
 					}
 					const [higher, lower] = source.hp > target.hp ? [source, target] : [target, source];
-					player.logSkill("xxtp_yaowu", lower);
+					player.logSkill("xxtp_yaowu", lower, undefined, undefined, { xxtpVoice: false });
 					playVoice(player, "huaxiong", lower === player ? "yaowu_disadvantage" : source === player ? "yaowu_attack" : "yaowu_counter", event);
 					await lower.damage({ source: higher, num: 1, nocard: true }).set("xxtp_yaowu", true);
 				},
@@ -176,7 +177,7 @@ export const qunSkills: Record<string, any> = {
 			if (result.bool && result.targets?.[0]?.isIn() && result.targets[0] !== player) {
 				player.awakenSkill("xxtp_langxi");
 				syncPublicStorage(player, "xxtp_langxi");
-				player.logSkill("xxtp_langxi", result.targets);
+				player.logSkill("xxtp_langxi", result.targets, undefined, undefined, { xxtpVoice: false });
 				playVoice(player, "lijue_guosi", "langxi_common", event);
 				await result.targets[0].damage({ source: player, num: 2, nocard: true });
 			}
@@ -205,12 +206,16 @@ export const qunSkills: Record<string, any> = {
 				.forResult();
 			let skill: string | undefined;
 			if (result.control === "恢复限定技") {
-				const chosen = await player
-					.chooseControl({ controls: skills, choiceList: skills.map(id => `${get.translation(id)}（${id}）`), prompt: "凶算：选择要恢复的限定技实例", ai: () => get.event().xxtp_choice })
-					.set("xxtp_choice", reset || skills[0])
-					.forResult();
-				skill = chosen.control;
-				if (!skills.includes(skill!)) {
+				const names = skills.map(id => get.translation(id));
+				const labels = names.map((name, index) => (names.indexOf(name) === index ? name : `${name}（${index + 1}）`));
+				const chosen = await chooseSkillOption(
+					player,
+					skills.map((id, index) => ({ value: id, label: labels[index] })),
+					"凶算：选择要恢复的限定技实例",
+					reset || skills[0]
+				);
+				skill = chosen;
+				if (!skill || !skills.includes(skill)) {
 					return;
 				}
 			}

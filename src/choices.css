@@ -1,0 +1,23 @@
+/* 只修饰标题带本包标识的原生 dialog，不覆盖宿主或其他扩展的选择窗。 */
+#window .dialog.xxtp-choice-dialog {
+	z-index: 100;
+	opacity: 1;
+	width: min(460px, calc(100% - 24px)) !important;
+	height: min(440px, calc(100% - 32px)) !important;
+	left: 50% !important;
+	top: 50% !important;
+	transform: translate(-50%, -50%) !important;
+	background: rgba(21, 24, 27, 0.96);
+	color: #f1f0e8;
+	border: 1px solid rgba(209, 181, 125, 0.65);
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+#window .dialog.xxtp-choice-dialog .pointerdiv {
+	box-sizing: border-box;
+	min-height: 40px;
+	padding: 9px 10px;
+	line-height: 1.55;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}

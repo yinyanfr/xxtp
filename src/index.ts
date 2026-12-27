@@ -3,7 +3,9 @@ import info from "../info.json";
 import artwork from "../artwork.json";
 import { createCharacterPack, portraitFiles, registerCharacterReplacements } from "./characters";
 import { createSkillPack, dynamicTranslate } from "./skills";
-import portraitStyles from "./portraits.css?inline";
+import { portraitStyles } from "./portraits";
+import { installChoicePresentation } from "./choices";
+import choiceStyles from "./choices.css?inline";
 import { registerLuanwu } from "./runtime";
 import { audioFiles, installVoicePlayback } from "./audio";
 import { installReconnect } from "./online";
@@ -21,6 +23,7 @@ export default function (): importExtensionConfig {
 		content() {
 			installReconnect();
 			installVoicePlayback();
+			installChoicePresentation();
 			Object.assign(lib.dynamicTranslate, dynamicTranslate);
 			// 录像先恢复定义和显示文本，后续 storage/markSkill 帧只恢复状态，不重新授权。
 			Object.assign(game.videoContent, { xxtp_luanwu_register: (player: Player, id: string) => registerLuanwu(id) });
@@ -28,7 +31,7 @@ export default function (): importExtensionConfig {
 			if (!document.getElementById("xxtp-portraits")) {
 				const style = document.createElement("style");
 				style.id = "xxtp-portraits";
-				style.textContent = portraitStyles;
+				style.textContent = `${portraitStyles(lib.assetURL)}\n${choiceStyles}`;
 				document.head.append(style);
 			}
 		},

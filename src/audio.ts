@@ -101,6 +101,38 @@ function entries(character: string, branch: string) {
 	});
 }
 
+// 只把公开技能、已验收分支与实际录音对应；详情文本和游戏内音频共用同一路径。
+const skillBranches: Record<string, [character: string, branches: string[]][]> = {
+	xxtp_xunxun: [["lidian", ["xunxun_common"]]],
+	xxtp_wangxi: [["lidian", ["wangxi_share", "wangxi_bottom", "wangxi_common"]]],
+	xxtp_ganglie: [["xiahoudun", ["ganglie_damage", "ganglie_discard", "ganglie_draw"]]],
+	xxtp_qingjian: [["xiahoudun", ["qingjian_give", "qingjian_protect"]]],
+	xxtp_luoyi: [["xuchu", ["luoyi_self", "luoyi_disarm", "luoyi_unrespondable"]]],
+	xxtp_yijue: [["guanyu", ["yijue_convert", "yijue_chain"]]],
+	xxtp_danxin: [["guanyu", ["danxin_awaken"]]],
+	xxtp_wusheng: [["guanyu", ["wusheng_common"]]],
+	xxtp_paoxiao: [["zhangfei", ["paoxiao_chain", "paoxiao_drink"]]],
+	xxtp_shijiu: [["zhangfei", ["shijiu_convert"]]],
+	xxtp_mashu: [["madai", ["mashu_common"]]],
+	xxtp_qianxi: [["madai", ["qianxi_set", "qianxi_match", "qianxi_mismatch", "qianxi_heal"]]],
+	xxtp_yinghun: [["sunjian", ["yinghun_draw", "yinghun_discard", "yinghun_split", "yinghun_common"]]],
+	xxtp_tianxiang: [["xiaoqiao", ["tianxiang_prevent", "tianxiang_give", "tianxiang_after"]]],
+	xxtp_hongyan: [["xiaoqiao", ["hongyan_common"]]],
+	xxtp_piaoling: [["xiaoqiao", ["piaoling_lose_tianxiang2", "piaoling_lose_hongyan"]]],
+	xxtp_fenming: [["chenwu_dongxi", ["fenming_common"]]],
+	xxtp_duanxie: [["chenwu_dongxi", ["duanxie_common"]]],
+	xxtp_yaowu: [["huaxiong", ["yaowu_attack", "yaowu_counter", "yaowu_disadvantage"]]],
+	xxtp_shizhan: [["huaxiong", ["shizhan_common"]]],
+	xxtp_duliang: [["yuanshu", ["duliang_common"]]],
+	xxtp_yongsi: [["yuanshu", ["yongsi_draw", "yongsi_discard", "yongsi_lose_grain"]]],
+	xxtp_chengdi: [["yuanshu", ["chengdi_awaken"]]],
+	xxtp_benghuai: [["yuanshu", ["benghuai_common"]]],
+	xxtp_langxi: [["lijue_guosi", ["langxi_common"]]],
+	xxtp_xiongsuan: [["lijue_guosi", ["xiongsuan_self", "xiongsuan_other", "xiongsuan_restore_self", "xiongsuan_restore_other", "xiongsuan_grant_luanwu"]]],
+};
+
+export const skillAudio = Object.fromEntries(Object.entries(skillBranches).map(([skill, groups]) => [skill, groups.flatMap(([character, branches]) => branches.flatMap(branch => entries(character, branch).map(({ path }) => path)))]));
+
 export const audioFiles = Object.entries(lines).flatMap(([character, branches]) => Object.keys(branches).flatMap(branch => entries(character, branch).map(entry => entry.file)));
 export const audioTranslate = Object.fromEntries(Object.entries(lines).flatMap(([character, branches]) => Object.keys(branches).flatMap(branch => entries(character, branch).map(({ path, text }) => [`#${path.slice(0, -4)}${branch === "die" ? ":die" : ""}`, text]))));
 

@@ -1,0 +1,103 @@
+{
+	"revision": "v1",
+	"source": "assets/下限突破-标题理念与美术资源最终版/portraits",
+	"note": "仅用于对局座位头像；裁剪框使用源图像素，等比裁切后缩放回 1024x1536，不修改原始立绘。",
+	"characters": [
+		{
+			"id": "xxtp_lidian",
+			"source": "lidian.png",
+			"avatar": "lidian.png",
+			"crop": { "x": 250, "y": 80, "width": 760 },
+			"position": "center 24%",
+			"reason": "原图左侧为同僚，对局头像聚焦右侧李典，保留脸部、肩甲及交代身份的手势。"
+		},
+		{
+			"id": "xxtp_xiahoudun",
+			"source": "xiahou_dun.png",
+			"avatar": "xiahou_dun.png",
+			"crop": { "x": 92, "y": 120, "width": 840 },
+			"position": "center 26%",
+			"reason": "保留独目、披风与援手动作，减少外围战场及下半身。"
+		},
+		{
+			"id": "xxtp_xuchu",
+			"source": "xuchu.png",
+			"avatar": "xuchu.png",
+			"crop": { "x": 152, "y": 120, "width": 720 },
+			"position": "center 24%",
+			"reason": "原图全身较远，放大赤裸上身、兵刃与头部，保留马首作为叙事边缘。"
+		},
+		{
+			"id": "xxtp_guanyu",
+			"source": "guanyu.png",
+			"avatar": "guanyu.png",
+			"crop": { "x": 140, "y": 40, "width": 780 },
+			"position": "center 24%",
+			"reason": "裁去两侧城墙远景，保留赤兔、长髯与红甲主体。"
+		},
+		{
+			"id": "xxtp_zhangfei",
+			"source": "zhangfei.png",
+			"avatar": null,
+			"crop": null,
+			"position": "center 24%",
+			"reason": "主体已占据足够画幅，头部与上半身清晰，保留原图不重复放大。"
+		},
+		{
+			"id": "xxtp_madai",
+			"source": "madai.png",
+			"avatar": "madai.png",
+			"crop": { "x": 82, "y": 90, "width": 860 },
+			"position": "center 24%",
+			"reason": "保留侧脸、红披风与藏锋姿态，减少山石及画面边缘空白。"
+		},
+		{
+			"id": "xxtp_sunjian",
+			"source": "sunjian.png",
+			"avatar": "sunjian.png",
+			"crop": { "x": 142, "y": 50, "width": 740 },
+			"position": "center 24%",
+			"reason": "放大头部、绿甲与狮盾，保留挥刀动作并减少远处城墙。"
+		},
+		{
+			"id": "xxtp_xiaoqiao",
+			"source": "xiaoqiao.png",
+			"avatar": "xiaoqiao.png",
+			"crop": { "x": 140, "y": 100, "width": 720 },
+			"position": "center 24%",
+			"reason": "原图坐姿包含较多庭院与裙摆，放大脸部、发饰与花枝，保留持花手势。"
+		},
+		{
+			"id": "xxtp_chenwu_dongxi",
+			"source": "chenwu_dongxi.png",
+			"avatar": "chenwu_dongxi.png",
+			"crop": { "x": 62, "y": 60, "width": 900 },
+			"position": "center 22%",
+			"reason": "双人构图须同时保留两名武将的头部与上身；仅做有限裁切，窄双将栏位另保持完整宽度适配。"
+		},
+		{
+			"id": "xxtp_huaxiong",
+			"source": "huaxiong.png",
+			"avatar": "huaxiong.png",
+			"crop": { "x": 210, "y": 130, "width": 640 },
+			"position": "center 26%",
+			"reason": "原图远距离全身与雪景占比大，放大头部、紫袍与肩甲，保留持戟主体。"
+		},
+		{
+			"id": "xxtp_yuanshu",
+			"source": "yuanshu.png",
+			"avatar": "yuanshu.png",
+			"crop": { "x": 180, "y": 110, "width": 700 },
+			"position": "center 24%",
+			"reason": "放大冕服、面部与玉玺，减少王座下方及两侧环境。"
+		},
+		{
+			"id": "xxtp_lijue_guosi",
+			"source": "lijue_guosi.png",
+			"avatar": "lijue_guosi.png",
+			"crop": { "x": 62, "y": 60, "width": 900 },
+			"position": "center 22%",
+			"reason": "双人构图保留两人头部、披风与兵器，减少殿内远景；窄双将栏位保持完整宽度适配。"
+		}
+	]
+}

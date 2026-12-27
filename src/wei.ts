@@ -3,6 +3,7 @@ import * as xai from "./ai";
 import { playVoice } from "./audio";
 import { consumeXunxun, qualifyXunxun, xunxunWindowOpen } from "./lidian-state";
 import { beginLidianBottom } from "./lidian-memory";
+import { chooseSkillOption } from "./choice";
 
 async function distribute(player, end = false) {
 	const cards = get.cards(4, true);
@@ -86,27 +87,20 @@ export const weiSkills: Record<string, any> = {
 			if (!consumeXunxun(trigger, player) || !player.isIn() || !player.hasSkill("xxtp_xunxun")) {
 				return;
 			}
-			const controls = ["重新选牌"];
+			const options = [{ value: "重新选牌", label: "重新观看四张牌并分配" }];
 			if (game.hasPlayer(target => target !== player)) {
-				controls.push("主动忘隙");
+				options.push({ value: "主动忘隙", label: "选择一名其他角色，主动执行一次〖忘隙〗" });
 			}
-			controls.push("cancel2");
-			const result = await player
-				.chooseControl({
-					controls,
-					prompt: "恂恂：重新选牌、主动执行一次忘隙，或取消",
-					ai: () => lib.skill.xxtp_rules.xxtpAI.xunxunEndPlan(get.event().player).control,
-				})
-				.forResult();
+			const control = await chooseSkillOption(player, options, "恂恂：重新选牌、主动执行一次忘隙，或取消", lib.skill.xxtp_rules.xxtpAI.xunxunEndPlan(player).control, true);
 			if (!player.isIn() || !player.hasSkill("xxtp_xunxun")) {
 				return;
 			}
-			if (result.control === "重新选牌") {
-				player.logSkill("xxtp_xunxun");
+			if (control === "重新选牌") {
+				player.logSkill("xxtp_xunxun", undefined, undefined, undefined, { xxtpVoice: false });
 				game.log(player, "执行了", "#g恂恂·重新选牌");
 				playVoice(player, "lidian", "xunxun_common", event);
 				await distribute(player, true);
-			} else if (result.control === "主动忘隙" && controls.includes(result.control)) {
+			} else if (control === "主动忘隙") {
 				const chosen = await player
 					.chooseTarget({
 						prompt: "恂恂·主动忘隙：选择一名其他角色",
@@ -118,21 +112,24 @@ export const weiSkills: Record<string, any> = {
 				if (!chosen.bool || chosen.targets?.length !== 1 || !target?.isIn() || target === player || !player.isIn() || !player.hasSkill("xxtp_xunxun")) {
 					return;
 				}
-				const choice = await player
-					.chooseControl({
-						controls: ["摸牌交牌", "对方获底牌", "cancel2"],
-						prompt: "恂恂·主动忘隙：选择效果（确认后不可更换目标）",
-						ai: () => get.event().xxtp_choice,
-					})
-					.set("xxtp_choice", xai.wangxiChoice(player, target, true))
-					.forResult();
-				if (!["摸牌交牌", "对方获底牌"].includes(choice.control) || !player.isIn() || !target.isIn() || !player.hasSkill("xxtp_xunxun")) {
+				const choiceEvent = {};
+				const choice = await chooseSkillOption(
+					player,
+					[
+						{ value: "摸牌交牌", label: "摸两张牌，然后交给其一张牌" },
+						{ value: "对方获底牌", label: "令其获得牌堆底的两张牌" },
+					],
+					`恂恂·主动忘隙（${get.translation(target)}）：选择效果（确认后不可更换目标）`,
+					xai.wangxiChoice(player, target, true),
+					true
+				);
+				if (!["摸牌交牌", "对方获底牌"].includes(choice || "") || !player.isIn() || !target.isIn() || !player.hasSkill("xxtp_xunxun")) {
 					return;
 				}
-				player.logSkill("xxtp_xunxun", target);
+				player.logSkill("xxtp_xunxun", target, undefined, undefined, { xxtpVoice: false });
 				game.log(player, "执行了", "#g恂恂·主动忘隙");
-				playVoice(player, "lidian", [choice.control === "摸牌交牌" ? "wangxi_share" : "wangxi_bottom", "wangxi_common"], choice);
-				await executeWangxi(player, target, choice.control);
+				playVoice(player, "lidian", [choice === "摸牌交牌" ? "wangxi_share" : "wangxi_bottom", "wangxi_common"], choiceEvent);
+				await executeWangxi(player, target, choice);
 			}
 		},
 	},
@@ -145,16 +142,23 @@ export const weiSkills: Record<string, any> = {
 		async content(event, trigger, player) {
 			const target = trigger.player === player ? trigger.source : trigger.player;
 			for (let i = 0; i < trigger.num && player.isIn() && target.isIn(); i++) {
-				const result = await player
-					.chooseControl({ controls: ["摸牌交牌", "对方获底牌", "cancel2"], prompt: `忘隙（${i + 1}/${trigger.num}）：选择一项`, ai: () => get.event().xxtp_choice })
-					.set("xxtp_choice", xai.wangxiChoice(player, target))
-					.forResult();
-				if (!["摸牌交牌", "对方获底牌"].includes(result.control)) {
+				const choiceEvent = {};
+				const choice = await chooseSkillOption(
+					player,
+					[
+						{ value: "摸牌交牌", label: "摸两张牌，然后交给其一张牌" },
+						{ value: "对方获底牌", label: "令其获得牌堆底的两张牌" },
+					],
+					`忘隙（${i + 1}/${trigger.num}，${get.translation(target)}）：选择一项`,
+					xai.wangxiChoice(player, target),
+					true
+				);
+				if (!["摸牌交牌", "对方获底牌"].includes(choice || "")) {
 					continue;
 				}
-				player.logSkill("xxtp_wangxi", target);
-				playVoice(player, "lidian", [result.index === 0 ? "wangxi_share" : "wangxi_bottom", "wangxi_common"], result);
-				await executeWangxi(player, target, result.control);
+				player.logSkill("xxtp_wangxi", target, undefined, undefined, { xxtpVoice: false });
+				playVoice(player, "lidian", [choice === "摸牌交牌" ? "wangxi_share" : "wangxi_bottom", "wangxi_common"], choiceEvent);
+				await executeWangxi(player, target, choice);
 			}
 		},
 	},
@@ -165,7 +169,7 @@ export const weiSkills: Record<string, any> = {
 			for (let i = 0; i < trigger.num && player.isIn(); i++) {
 				const source = trigger.source;
 				if (!source?.isIn()) {
-					player.logSkill("xxtp_ganglie");
+					player.logSkill("xxtp_ganglie", undefined, undefined, undefined, { xxtpVoice: false });
 					playVoice(player, "xiahoudun", "ganglie_draw", event);
 					await player.draw(2);
 					continue;
@@ -175,16 +179,20 @@ export const weiSkills: Record<string, any> = {
 					controls.push("弃置牌");
 				}
 				controls.push("cancel2");
-				const result = await player
-					.chooseControl({ controls, prompt: `刚烈（${i + 1}/${trigger.num}）`, ai: () => get.event().xxtp_choice })
-					.set("xxtp_choice", xai.ganglieChoice(player, source, controls))
-					.forResult();
-				if (!controls.includes(result.control) || result.control === "cancel2") {
+				const choiceEvent = {};
+				const choice = await chooseSkillOption(
+					player,
+					controls.filter(control => control !== "cancel2").map(control => ({ value: control, label: control === "造成伤害" ? "对其造成1点伤害" : "弃置其一张牌" })),
+					`刚烈（${i + 1}/${trigger.num}，${get.translation(source)}）：选择一项`,
+					xai.ganglieChoice(player, source, controls),
+					true
+				);
+				if (!["造成伤害", "弃置牌"].includes(choice || "")) {
 					continue;
 				}
-				player.logSkill("xxtp_ganglie", source);
-				playVoice(player, "xiahoudun", result.control === "造成伤害" ? "ganglie_damage" : "ganglie_discard", result);
-				if (result.control === "造成伤害") {
+				player.logSkill("xxtp_ganglie", source, undefined, undefined, { xxtpVoice: false });
+				playVoice(player, "xiahoudun", choice === "造成伤害" ? "ganglie_damage" : "ganglie_discard", choiceEvent);
+				if (choice === "造成伤害") {
 					await source.damage({ source: player, num: 1, nocard: true });
 				} else {
 					await player.discardPlayerCard({ target: source, position: "he", forced: true });
@@ -218,7 +226,7 @@ export const weiSkills: Record<string, any> = {
 				if (result.targets?.length !== 1 || result.targets[0] === player || !result.targets[0].isIn() || !result.cards?.length || new Set(result.cards).size !== result.cards.length || !result.cards.every(card => player.getCards("h").includes(card))) {
 					return;
 				}
-				player.logSkill("xxtp_qingjian", result.targets);
+				player.logSkill("xxtp_qingjian", result.targets, undefined, undefined, { xxtpVoice: false });
 				playVoice(player, "xiahoudun", "qingjian_give", event);
 				await result.targets[0].gain({ cards: result.cards, source: player, animate: "giveAuto" });
 			}
@@ -257,7 +265,7 @@ export const weiSkills: Record<string, any> = {
 			if (!result.bool || result.targets?.length !== 1) {
 				return;
 			}
-			player.logSkill("xxtp_luoyi", target);
+			player.logSkill("xxtp_luoyi", target, undefined, undefined, { xxtpVoice: false });
 			const victim = result.targets[0];
 			if ((victim !== player && victim !== target) || !victim.isIn() || !victim.countDiscardableCards(player, "he")) {
 				return;

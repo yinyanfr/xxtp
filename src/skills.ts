@@ -4,7 +4,7 @@ import { wuSkills } from "./wu";
 import { qunSkills } from "./qun";
 import { runtimeSkills } from "./runtime";
 import { installSkillAI } from "./ai";
-import { audioTranslate, voiceSkills } from "./audio";
+import { audioTranslate, skillAudio, voiceSkills } from "./audio";
 
 // 当前展示与结算依据 v3 及李典联动补丁；原稿和试玩补丁保留用于追溯。
 const skillDescriptions = {
@@ -133,8 +133,18 @@ export function createSkillPack(): NonNullable<PackageData["skill"]> {
 	const skills = { ...weiSkills, ...shuSkills, ...wuSkills, ...qunSkills, ...runtimeSkills, ...voiceSkills };
 	installSkillAI(skills);
 	return {
-		// 语境分支通过音频适配器派发，自动 logSkill 不另播一次通用音频。
-		skill: Object.fromEntries(Object.entries(skills).map(([id, skill]) => [id, { ...skill, audio: false }])),
+		// 详情页读取 audio 元数据展示台词；游戏内仍由 playVoice 按真实分支精确播放。
+		// logSkill 传入任意参数时 logAudio 返回 false，避免宿主再随机播放一份。
+		skill: Object.fromEntries(
+			Object.entries(skills).map(([id, skill]) => [
+				id,
+				{
+					...skill,
+					audio: skillAudio[id]?.length ? skillAudio[id] : false,
+					...(skillAudio[id]?.length ? { logAudio: () => false } : {}),
+				},
+			])
+		),
 		translate: Object.fromEntries([
 			...Object.entries(audioTranslate),
 			...Object.entries(helperNames).map(([helper, base]) => [helper, skillDescriptions[base as keyof typeof skillDescriptions].name]),

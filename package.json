@@ -1,6 +1,6 @@
 {
 	"name": "@noname-extension/xxtp",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"private": true,
 	"license": "GPL-3.0-only",
 	"type": "module",
@@ -8,6 +8,7 @@
 		"build": "vite build",
 		"build:watch": "vite build --watch --mode development",
 		"site:build": "node scripts/build-site.mjs",
+		"avatars:build": "node scripts/build-avatars.mjs",
 		"release:notes": "node scripts/release-notes.mjs",
 		"lint": "eslint --config ./eslint.config.js src site scripts vite.config.ts eslint.config.js"
 	},

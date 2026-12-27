@@ -3,6 +3,7 @@ import { phaseOf, recordTianxiang, registerTianxiangLoss, tianxiangGiving, tianx
 import * as xai from "./ai";
 import { playVoice } from "./audio";
 import { capturePublicState, syncPublicStorage } from "./online";
+import { chooseSkillOption } from "./choice";
 
 /** 仅发给正在选择的玩家；不向旁观者或其他玩家提前泄露未确认的目标。 */
 function yinghunPreview(player: Player, id: string, rows: { target: Player; text: string }[]): void {
@@ -43,11 +44,17 @@ export const wuSkills: Record<string, any> = {
 			const x = player.getDamagedHp();
 			const plan = xai.yinghunPlan(player, x);
 			while (player.isIn()) {
-				const mode = await player
-					.chooseControl({ controls: ["摸X弃1", "摸1弃X", "cancel2"], prompt: `英魂：X=${x}，不同目标时X=${Math.max(0, x - 1)}`, ai: () => get.event().xxtp_choice })
-					.set("xxtp_choice", plan.score > 0 ? plan.mode : 2)
-					.forResult();
-				if (!["摸X弃1", "摸1弃X"].includes(mode.control)) {
+				const mode = await chooseSkillOption(
+					player,
+					[
+						{ value: "摸X弃1", label: "令一名角色摸X张牌，然后令一名角色弃置1张牌" },
+						{ value: "摸1弃X", label: "令一名角色摸1张牌，然后令一名角色弃置X张牌" },
+					],
+					`英魂：X=${x}，不同目标时X=${Math.max(0, x - 1)}`,
+					plan.score > 0 ? (plan.mode === 0 ? "摸X弃1" : "摸1弃X") : "cancel2",
+					true
+				);
+				if (!["摸X弃1", "摸1弃X"].includes(mode || "")) {
 					return;
 				}
 				const first = await player
@@ -67,8 +74,8 @@ export const wuSkills: Record<string, any> = {
 				const drawTarget = first.targets[0];
 				const discardTarget = second.targets[0];
 				const count = Math.max(0, x - (drawTarget === discardTarget ? 0 : 1));
-				const draw = mode.index === 0 ? count : 1;
-				const discard = mode.index === 0 ? 1 : count;
+				const draw = mode === "摸X弃1" ? count : 1;
+				const discard = mode === "摸X弃1" ? 1 : count;
 				const previews: { target: Player; text: string }[] = [];
 				// 两次独立选择允许同一角色占用两个位置；确认前显示各项数值，不合并净牌差。
 				for (const target of new Set([drawTarget, discardTarget])) {
@@ -86,8 +93,8 @@ export const wuSkills: Record<string, any> = {
 				if (!confirmed.bool) {
 					continue;
 				}
-				player.logSkill("xxtp_yinghun", [drawTarget, discardTarget]);
-				playVoice(player, "sunjian", drawTarget !== discardTarget ? "yinghun_split" : [mode.index === 0 ? "yinghun_draw" : "yinghun_discard", "yinghun_common"], event);
+				player.logSkill("xxtp_yinghun", [drawTarget, discardTarget], undefined, undefined, { xxtpVoice: false });
+				playVoice(player, "sunjian", drawTarget !== discardTarget ? "yinghun_split" : [mode === "摸X弃1" ? "yinghun_draw" : "yinghun_discard", "yinghun_common"], event);
 				if (draw && drawTarget.isIn()) {
 					await drawTarget.draw(draw);
 				}
@@ -109,7 +116,7 @@ export const wuSkills: Record<string, any> = {
 				.set("xxtp_value", value)
 				.forResult();
 			if (result.bool) {
-				player.logSkill("xxtp_tianxiang");
+				player.logSkill("xxtp_tianxiang", undefined, undefined, undefined, { xxtpVoice: false });
 				trigger.cancel();
 				playVoice(player, "xiaoqiao", "tianxiang_prevent", event);
 			}
@@ -157,7 +164,7 @@ export const wuSkills: Record<string, any> = {
 				return;
 			}
 			const target = result.targets[0];
-			player.logSkill("xxtp_tianxiang", target);
+			player.logSkill("xxtp_tianxiang", target, undefined, undefined, { xxtpVoice: false });
 			const phase = phaseOf(trigger);
 			const gaining = target.gain({ cards: chosen.links, animate: "gain2" });
 			await gaining;
