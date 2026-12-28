@@ -160,3 +160,6 @@ vite.config.ts.timestamp-*
 output/
 package-lock.json
 .DS_Store
+
+tmp/
+tts-preview/

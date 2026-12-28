@@ -420,7 +420,7 @@ export const runtimeSkills: Record<string, any> = {
 					prompt,
 					ai: () => {
 						const event = get.event();
-						if (event.xxtp_choice === "cancel2") {
+						if (event.xxtp_optional && event.xxtp_choice === "cancel2") {
 							return "cancel2";
 						}
 						const index = event.xxtp_values?.indexOf(event.xxtp_choice) ?? -1;
@@ -430,9 +430,10 @@ export const runtimeSkills: Record<string, any> = {
 				.set("xxtp_choice", aiChoice)
 				.set("xxtp_values", values)
 				.set("xxtp_controls", controls)
+				.set("xxtp_optional", optional)
 				.set("xxtp_fallback_control", optional ? "cancel2" : controls[0])
 				.forResult();
-			if (result.control === "cancel2") {
+			if (optional && result.control === "cancel2") {
 				return "cancel2";
 			}
 			const index = controls.indexOf(result.control);
