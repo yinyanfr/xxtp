@@ -382,36 +382,61 @@ export const runtimeSkills: Record<string, any> = {
 			return target.getSkills(null, false, false).filter(skill => lib.skill[skill]?.limited && !lib.skill[skill]?.juexingji && target.awakenedSkills.includes(skill));
 		},
 		/**
-		 * 使用宿主原生选择窗口呈现效果分支。选项对玩家显示完整文本，
-		 * AI 与规则只接收稳定语义值，不依赖控件顺序或索引。
+		 * 使用宿主原生说明区与短控制按钮呈现效果分支。完整说明只进入 choiceList，
+		 * AI 与规则仍通过稳定语义值映射回当前选项。
 		 */
 		async chooseSkillOption(player: Player, options: { value: string; label: string }[], prompt: string, aiChoice: string, optional = false): Promise<string | undefined> {
 			if (!options.length) {
 				return undefined;
 			}
-			const cancel = { value: "cancel2", label: "取消" };
-			const entries = optional ? [...options, cancel] : options.slice();
-			const labels = entries.map(entry => entry.label);
-			const values = entries.map(entry => entry.value);
-			const fallback = optional ? cancel : options[0];
+			// 只剩一项时不展示选项列表：允许拒绝时用宿主原生确认/取消，强制项直接继续。
+			if (options.length === 1) {
+				const option = options[0];
+				if (!optional) {
+					return option.value;
+				}
+				const confirmed = await player
+					.chooseBool({
+						prompt,
+						prompt2: option.label,
+						ai: () => {
+							const event = get.event();
+							return event.xxtp_choice === event.xxtp_value;
+						},
+					})
+					.set("xxtp_choice", aiChoice)
+					.set("xxtp_value", option.value)
+					.forResult();
+				return confirmed.bool ? option.value : "cancel2";
+			}
+			const values = options.map(entry => entry.value);
+			const labels = options.map(entry => entry.label);
+			const controls = values.map((_, index) => `选项${get.cnNumber(index + 1, true)}`);
+			const fallback = optional ? "cancel2" : options[0].value;
 			const result = await player
 				.chooseControl({
-					controls: labels,
-					dialogcontrol: true,
-					prompt: `<span class="xxtp-choice-title">${prompt}</span>`,
+					controls: optional ? [...controls, "cancel2"] : controls,
+					choiceList: labels,
+					prompt,
 					ai: () => {
 						const event = get.event();
+						if (event.xxtp_choice === "cancel2") {
+							return "cancel2";
+						}
 						const index = event.xxtp_values?.indexOf(event.xxtp_choice) ?? -1;
-						return index >= 0 ? event.xxtp_labels[index] : event.xxtp_fallback_label;
+						return index >= 0 ? event.xxtp_controls[index] : event.xxtp_fallback_control;
 					},
 				})
 				.set("xxtp_choice", aiChoice)
 				.set("xxtp_values", values)
-				.set("xxtp_labels", labels)
-				.set("xxtp_fallback_label", fallback.label)
+				.set("xxtp_controls", controls)
+				.set("xxtp_fallback_control", optional ? "cancel2" : controls[0])
 				.forResult();
-			const index = labels.indexOf(result.control);
-			return index >= 0 ? values[index] : fallback.value;
+			if (result.control === "cancel2") {
+				return "cancel2";
+			}
+			const index = controls.indexOf(result.control);
+			return index >= 0 ? values[index] : fallback;
 		},
 		isPublicStorage(key: string, value: unknown): boolean {
 			const self = lib.skill.xxtp_rules;

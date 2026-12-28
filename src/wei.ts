@@ -29,7 +29,8 @@ export const weiSkills: Record<string, any> = {
 			if (game.hasPlayer(target => target !== player)) {
 				options.push({ value: "主动忘隙", label: "选择一名其他角色，主动执行一次〖忘隙〗" });
 			}
-			const control = await lib.skill.xxtp_rules.chooseSkillOption(player, options, "恂恂：重新选牌、主动执行一次忘隙，或取消", lib.skill.xxtp_rules.xxtpAI.xunxunEndPlan(player).control, true);
+			const prompt = options.length > 1 ? "恂恂：重新选牌、主动执行一次忘隙，或取消" : "恂恂：重新选牌";
+			const control = await lib.skill.xxtp_rules.chooseSkillOption(player, options, prompt, lib.skill.xxtp_rules.xxtpAI.xunxunEndPlan(player).control, true);
 			if (!player.isIn() || !player.hasSkill("xxtp_xunxun")) {
 				return;
 			}
@@ -118,13 +119,8 @@ export const weiSkills: Record<string, any> = {
 				}
 				controls.push("cancel2");
 				const choiceEvent = {};
-				const choice = await lib.skill.xxtp_rules.chooseSkillOption(
-					player,
-					controls.filter(control => control !== "cancel2").map(control => ({ value: control, label: control === "造成伤害" ? "对其造成1点伤害" : "弃置其一张牌" })),
-					`刚烈（${i + 1}/${trigger.num}，${get.translation(source)}）：选择一项`,
-					lib.skill.xxtp_rules.xxtpAI.ganglieChoice(player, source, controls),
-					true
-				);
+				const options = controls.filter(control => control !== "cancel2").map(control => ({ value: control, label: control === "造成伤害" ? "对其造成1点伤害" : "弃置其一张牌" }));
+				const choice = await lib.skill.xxtp_rules.chooseSkillOption(player, options, `刚烈（${i + 1}/${trigger.num}，${get.translation(source)}）：${options.length > 1 ? "选择一项" : "执行效果"}`, lib.skill.xxtp_rules.xxtpAI.ganglieChoice(player, source, controls), true);
 				if (!["造成伤害", "弃置牌"].includes(choice || "")) {
 					continue;
 				}

@@ -197,13 +197,13 @@ export const qunSkills: Record<string, any> = {
 			if (result.control === "恢复限定技") {
 				const names = skills.map(id => get.translation(id));
 				const labels = names.map((name, index) => (names.indexOf(name) === index ? name : `${name}（${index + 1}）`));
-				const chosen = await lib.skill.xxtp_rules.chooseSkillOption(
-					player,
-					skills.map((id, index) => ({ value: id, label: labels[index] })),
-					"凶算：选择要恢复的限定技实例",
-					reset || skills[0]
-				);
-				skill = chosen;
+				const preferred = reset && skills.includes(reset) ? reset : skills[0];
+				const chosen = await player
+					.chooseControl({ controls: labels, prompt: "凶算：选择要恢复的限定技实例", ai: () => get.event().xxtp_choice })
+					.set("xxtp_choice", labels[skills.indexOf(preferred)])
+					.forResult();
+				const index = labels.indexOf(chosen.control);
+				skill = index >= 0 ? skills[index] : skills[0];
 				if (!skill || !skills.includes(skill)) {
 					return;
 				}
