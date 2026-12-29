@@ -33,7 +33,11 @@
 
 新增20个定向场景：两名角色 × 觉醒前/后 × 普通死亡、主公死亡结束对局、最后反贼死亡结束对局、取消死亡、外部禁用阵亡声。抽取本地真实死亡内容前三段并使用真实 `ArrayCompiler` / `ContentCompilerBase` 驱动；到达实际 `dieAfter` 调用入口时断言已播且只播一次，在模拟结束暂停边界中止后续调度，确认结束对局场景不依赖 `die` 触发。回调按函数体独立反序列化后执行，验证不依赖注册处局部闭包。DOM、角色、身份胜负判定和暂停边界为模拟，不等同完整身份局或真实联机验收。
 
-追加修复后，55个语音场景、98条真实宿主音频路径/字幕解析、原18个咆哮场景、Lint、`src/voice.ts` 格式检查、定向扩展构建及 `git diff --check` 通过。本地ZIP同步重建，版本仍为0.6.2，未提交、推送、发布或覆盖宿主安装。
+追加修复后，55个语音场景、98条真实宿主音频路径/字幕解析、原18个咆哮场景、Lint、`src/voice.ts` 格式检查、定向扩展构建及 `git diff --check` 通过。当时本地ZIP同步重建，版本仍为0.6.2，未提交、推送、发布或覆盖宿主安装。
+
+## 0.7.0 发布授权
+
+用户随后明确要求“发布0.7.0，完善 readme 和 changelog，提交并推送”。版本号、扩展简介、README、CHANGELOG 及配音记录据此同步；正式安装包由图鉴仓库 `main` 推送触发的工作流生成，图鉴同步部署，不更新父仓库指针，不覆盖本地宿主安装。原交付 ZIP、制作报告及任务书保留本地，公开提交仅包含正式成品、精简字幕、许可说明及审计数据。
 
 ## 未执行／不能据此宣称通过
 
@@ -43,13 +47,13 @@
 - 全量TypeScript类型检查（本轮仅独立转译；既有本体声明接入问题未在本轮处理）。
 - 后期文件逐条重新人工听审或最终背景音乐混播听审；只记录用户已确认候选v1通过并授权接入，后续需要听感判断时应再请用户试听。
 
-站点本机预览：`http://127.0.0.1:8767/`。旧/新/官方对照试听过程文件保留，如需重开可执行 `python3 tmp/prepare-voice-review.py serve`，监听本机 `http://127.0.0.1:8766/`；验收后已停止旧试听服务。两者均不公开部署。
+站点本机预览曾使用 `http://127.0.0.1:8767/`。旧/新/官方对照试听过程文件保留，如需重开可执行 `python3 tmp/prepare-voice-review.py serve`，监听本机 `http://127.0.0.1:8766/`；验收后已停止旧试听服务。临时试听服务不进入公开分发，正式图鉴由发布工作流部署。
 
 ## 变更范围与产物
 
 - 98个正式音频：完整路径见 `src/voice-lines.json`。
 - 目录/字幕：`src/voice-lines.json`、`src/audio.ts`；播放映射：`src/voice.ts`、`src/shu.ts`、`src/qun.ts`、`src/wu.ts`、`src/runtime.ts`。
 - 网站与许可：`site/app.js`、`site/content.json`、`site/index.html`、`scripts/build-site.mjs`、`assets/新版配音/LICENSE-NOTICE.md`、`vite.config.ts`。
-- 构建完整性：`scripts/check-voices.mjs`、`package.json`；现有CI数量/变更路径断言随之更新 `.github/workflows/publish.yml`，未运行远程工作流。
+- 构建完整性：`scripts/check-voices.mjs`、`package.json`；现有CI数量/变更路径断言随之更新 `.github/workflows/publish.yml`，由发布推送触发安装包与站点检查。
 - 审计/备份/回滚：本目录与 `README.md`。过程脚本、试听页及截图在忽略的 `tmp/`，不加入测试项目、不纳入发布。
-- 本地构建：`output/voice-integration/`；可导入游戏的本地ZIP：`output/xxtp-fish-drama3-local.zip`，ZIP CRC和98资源数量通过。未覆盖宿主已有安装，导入后才会在该游戏安装中生效。版本仍为0.6.2，未创建新版本、未提交或推送、未部署Pages、未修改父仓库指针。
+- 0.7.0 本地构建：`output/release-0.7.0/`；本地 ZIP：`output/xxtp-0.7.0.zip`，CRC、根目录入口、版本、98条资源哈希、32张 WebP 和站点资源检查通过。未覆盖宿主已有安装，导入后才会在该游戏安装中生效；父仓库指针不随之更新。
