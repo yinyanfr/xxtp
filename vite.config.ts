@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => ({
 				{ src: `${artwork.distribution}/markers/*.webp`, dest: "image/xxtp/markers" },
 				{ src: "info.json", dest: "" },
 				{ src: "CHANGELOG.md", dest: "" },
-				{ src: "assets/下限突破-完整配音/LICENSE-NOTICE.md", dest: "", rename: "AUDIO-LICENSE-NOTICE.md" },
+				{ src: "assets/新版配音/LICENSE-NOTICE.md", dest: "", rename: "AUDIO-LICENSE-NOTICE.md" },
 				{ src: "LICENSE", dest: "" },
 			],
 		}) as PluginOption,

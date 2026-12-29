@@ -138,6 +138,7 @@ export const wuSkills: Record<string, any> = {
 				lib.skill.xxtp_voice_cards.playVoice(player, "xiaoqiao", "tianxiang_give", event);
 				lib.skill.xxtp_rules.recordTianxiang(player, target);
 				lib.skill.xxtp_rules.registerTianxiangLoss(phase, target);
+				lib.skill.xxtp_voice_cards.recordTianxiang(player, phase);
 			}
 		},
 	},

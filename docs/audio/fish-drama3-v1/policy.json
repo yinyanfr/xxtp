@@ -1,0 +1,21 @@
+{
+	"status": "用户确认候选v1通过并授权正式接入；不代表真实对局混播已验收",
+	"reference_center_lufs": -16.435,
+	"initial_package_offset_db": -2.6449999999999996,
+	"method": "每条固定增益；不压缩、不限幅、不裁剪、不改速；从源MP3单次编码",
+	"ordinary_screening_range_lufs": [
+		-18.5,
+		-14.5
+	],
+	"emphatic_screening_range_lufs": [
+		-18.5,
+		-13.5
+	],
+	"death_screening_range_lufs": [
+		-19.5,
+		-16.0
+	],
+	"max_positive_gain_db": 1.5,
+	"predicted_peak_ceiling_dbtp": -1.2,
+	"note": "分组范围仅用于候选增益筛查，不将全部音频拉到同一响度。实际峰值需编码后复核。"
+}

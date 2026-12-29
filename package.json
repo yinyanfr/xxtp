@@ -5,9 +5,10 @@
 	"license": "GPL-3.0-only",
 	"type": "module",
 	"scripts": {
-		"build": "vite build",
+		"build": "node scripts/check-voices.mjs && vite build",
 		"build:watch": "vite build --watch --mode development",
 		"site:build": "node scripts/build-site.mjs",
+		"voices:check": "node scripts/check-voices.mjs",
 		"avatars:build": "node scripts/build-avatars.mjs",
 		"images:build": "node scripts/build-images.mjs",
 		"release:notes": "node scripts/release-notes.mjs",

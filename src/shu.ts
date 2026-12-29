@@ -29,6 +29,7 @@ export const shuSkills: Record<string, any> = {
 		},
 		async content(event, trigger, player) {
 			player.awakenSkill("xxtp_danxin");
+			const firstAwakening = lib.skill.xxtp_voice_cards.recordAwakening(player, "xxtp_danxin");
 			lib.skill.xxtp_rules.syncPublicStorage(player, "xxtp_danxin");
 			await player.gainMaxHp(1);
 			const choice = player.isDamaged() && (player.hp <= 2 || -lib.skill.xxtp_rules.xxtpAI.loseHpValue(player, player) > lib.skill.xxtp_rules.xxtpAI.drawValue(player, player, 2)) ? 0 : 1;
@@ -43,7 +44,9 @@ export const shuSkills: Record<string, any> = {
 			}
 			await player.changeSkills(["xxtp_mashu", "xxtp_wusheng"], ["xxtp_yijue"]);
 			lib.skill.xxtp_rules.capturePublicState();
-			lib.skill.xxtp_voice_cards.playVoice(player, "guanyu", "danxin_awaken", event);
+			if (firstAwakening) {
+				lib.skill.xxtp_voice_cards.playVoice(player, "guanyu", "danxin_awaken", event);
+			}
 		},
 	},
 	xxtp_mashu: {
@@ -113,7 +116,9 @@ export const shuSkills: Record<string, any> = {
 		trigger: { player: "phaseUseBegin" },
 		check: () => true,
 		async content(event, trigger, player) {
-			await player.draw(1);
+			const drawing = player.draw(1);
+			await drawing;
+			let placed = false;
 			for (let i = 0; i < 2 && player.countCards("h") && player.isIn(); i++) {
 				const result = await player
 					.chooseCardTarget({
@@ -170,7 +175,11 @@ export const shuSkills: Record<string, any> = {
 				lib.skill.xxtp_rules.syncPublicStorage(target, "xxtp_qianxi_mark");
 				target.markSkill("xxtp_qianxi_mark");
 				lib.skill.xxtp_rules.capturePublicState();
+				placed = true;
 				lib.skill.xxtp_voice_cards.playVoice(player, "madai", "qianxi_set", event);
+			}
+			if (!placed && player.getHistory("gain", gain => gain.getParent("draw", true) === drawing && gain.getg(player).length > 0).length) {
+				lib.skill.xxtp_voice_cards.playVoice(player, "madai", "qianxi_draw", event);
 			}
 		},
 		onremove(player) {
@@ -195,7 +204,9 @@ export const shuSkills: Record<string, any> = {
 			await player.showCards([entry.card], "潜袭");
 			const color = get.color(trigger.card, target);
 			const same = get.color(entry.card, false) === color;
-			lib.skill.xxtp_voice_cards.playVoice(player, "madai", same ? "qianxi_match" : "qianxi_mismatch", event);
+			if (same) {
+				lib.skill.xxtp_voice_cards.playVoice(player, "madai", "qianxi_match", event);
+			}
 			await game.cardsDiscard([entry.card]);
 			if (same) {
 				target.addTempSkill("xxtp_qianxi_block", "phaseAfter");
@@ -241,7 +252,7 @@ export const shuSkills: Record<string, any> = {
 			lib.skill.xxtp_rules.unmarkAmbush(trigger.player);
 			await game.cardsDiscard([entry.card]);
 			await player.draw(count);
-			lib.skill.xxtp_voice_cards.playVoice(player, "madai", "qianxi_heal", event);
+			lib.skill.xxtp_voice_cards.playVoice(player, "madai", "qianxi_heal", event, `xxtp_madai_qianxi_heal_${count === 2 ? "01" : "02"}`);
 		},
 	},
 };

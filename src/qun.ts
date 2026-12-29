@@ -124,6 +124,7 @@ export const qunSkills: Record<string, any> = {
 		async content(event, trigger, player) {
 			const x = lib.skill.xxtp_rules.factions();
 			player.awakenSkill("xxtp_chengdi");
+			const firstAwakening = lib.skill.xxtp_voice_cards.recordAwakening(player, "xxtp_chengdi");
 			lib.skill.xxtp_rules.syncPublicStorage(player, "xxtp_chengdi");
 			const cards = lib.skill.xxtp_rules.grainCards(player).slice();
 			lib.skill.xxtp_rules.grain.delete(player);
@@ -136,7 +137,9 @@ export const qunSkills: Record<string, any> = {
 			await player.recover(x);
 			player.addSkill("xxtp_benghuai");
 			lib.skill.xxtp_rules.capturePublicState();
-			lib.skill.xxtp_voice_cards.playVoice(player, "yuanshu", "chengdi_awaken", event);
+			if (firstAwakening) {
+				lib.skill.xxtp_voice_cards.playVoice(player, "yuanshu", "chengdi_awaken", event);
+			}
 		},
 	},
 	xxtp_benghuai: {
@@ -180,7 +183,9 @@ export const qunSkills: Record<string, any> = {
 			const target = event.target;
 			player.awakenSkill("xxtp_xiongsuan");
 			lib.skill.xxtp_rules.syncPublicStorage(player, "xxtp_xiongsuan");
-			lib.skill.xxtp_voice_cards.playVoice(player, "lijue_guosi", target === player ? "xiongsuan_self" : "xiongsuan_other", event);
+			if (target !== player) {
+				lib.skill.xxtp_voice_cards.playVoice(player, "lijue_guosi", "xiongsuan_other", event);
+			}
 			await target.damage({ source: player, num: 1, nocard: true });
 			await player.draw(3);
 			if (!target.isIn() || !player.isIn()) {
@@ -209,7 +214,10 @@ export const qunSkills: Record<string, any> = {
 				}
 			}
 			lib.skill.xxtp_rules.deferXiongsuan(event, target, skill);
-			lib.skill.xxtp_voice_cards.playVoice(player, "lijue_guosi", skill ? (target === player ? "xiongsuan_restore_self" : "xiongsuan_restore_other") : "xiongsuan_grant_luanwu", event);
+			const branch = target !== player ? (skill ? "xiongsuan_restore_other" : "xiongsuan_grant_luanwu") : !skill ? "xiongsuan_grant_self_luanwu" : skill === "xxtp_xiongsuan" ? "xiongsuan_restore_self" : skill === "xxtp_langxi" ? "xiongsuan_restore_self_langxi" : undefined;
+			if (branch) {
+				lib.skill.xxtp_voice_cards.playVoice(player, "lijue_guosi", branch, event);
+			}
 		},
 	},
 	xxtp_luanwu: {

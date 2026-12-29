@@ -1,0 +1,369 @@
+{
+  "zip_sha256": "b191aca318192f018d2e38322c43f367ac794ff9710d0c545c7e51c08a2f26d4",
+  "old_audio": [
+    {
+      "file": "old-audio/die/xxtp_chenwu_dongxi_die_01.mp3",
+      "sha256": "f6c047f03e353699e4cbd495f260f91c8cadfe620b1dc1b0991903b09a453b4e"
+    },
+    {
+      "file": "old-audio/die/xxtp_guanyu_die_01.mp3",
+      "sha256": "5a1530a083c1a9d93435bf2b361f6dc965499ca1bf688463ccf65d08d5725262"
+    },
+    {
+      "file": "old-audio/die/xxtp_huaxiong_die_01.mp3",
+      "sha256": "3022da4ad22b1c84a0886e6666e25608e4994eda0402b7afcd1d61107ec574f1"
+    },
+    {
+      "file": "old-audio/die/xxtp_lidian_die_01.mp3",
+      "sha256": "d49d8c099082eb858137716595c755842c6d22a58ba8af4c07f9334396bfeeaf"
+    },
+    {
+      "file": "old-audio/die/xxtp_lijue_guosi_die_01.mp3",
+      "sha256": "cce938207aaa93ed6e0c7a7a23b26e31c97940f96b0e6f7574e0b2d9e38c7f19"
+    },
+    {
+      "file": "old-audio/die/xxtp_madai_die_01.mp3",
+      "sha256": "621c619ba0c1144ffe8a75d7176a3d4f1eaa1eff6544373251156f934f4d45cb"
+    },
+    {
+      "file": "old-audio/die/xxtp_sunjian_die_01.mp3",
+      "sha256": "1c8681ed7a06a019d127d6214c0ef8fbb84d7d588debf711373d0c50d55a08c0"
+    },
+    {
+      "file": "old-audio/die/xxtp_xiahoudun_die_01.mp3",
+      "sha256": "55d743c895e75a55fe143a3ce432665580faac1d2f87f28f2edf1c779951f428"
+    },
+    {
+      "file": "old-audio/die/xxtp_xiaoqiao_die_01.mp3",
+      "sha256": "3d02ec6c74ee8a0a43e0a60f4e5bda713e35f6f63ad91ad4e2ce87cdaf098602"
+    },
+    {
+      "file": "old-audio/die/xxtp_xuchu_die_01.mp3",
+      "sha256": "85bd239c3060ab0c19f357a1cdfbc419853d6607c34905592c53c8f5746376bb"
+    },
+    {
+      "file": "old-audio/die/xxtp_yuanshu_die_01.mp3",
+      "sha256": "fd3d1ab448400ff15a32fb81d5a7c42e9bbfedf5e1f32d6f9ba39e568f83b903"
+    },
+    {
+      "file": "old-audio/die/xxtp_zhangfei_die_01.mp3",
+      "sha256": "056d4531d95434112965e14b9d945a252828c1ebcf67cf872f0ded30bc24b172"
+    },
+    {
+      "file": "old-audio/skill/xxtp_chenwu_dongxi_duanxie_common_01.mp3",
+      "sha256": "70e07d6b227eb73fa31b05541af23dd65418dcd21cf9619793488042af2db793"
+    },
+    {
+      "file": "old-audio/skill/xxtp_chenwu_dongxi_duanxie_common_02.mp3",
+      "sha256": "3ae5cd89b7b63f7d9acb01f925d361169a17f3f0b5f375c836cd6888613a59c5"
+    },
+    {
+      "file": "old-audio/skill/xxtp_chenwu_dongxi_duanxie_common_03.mp3",
+      "sha256": "2abe40626f3ee370e326faeba916064ddcd46aa11b66130216cfad67292369ea"
+    },
+    {
+      "file": "old-audio/skill/xxtp_chenwu_dongxi_fenming_common_01.mp3",
+      "sha256": "65a33b59a2d0df1a7a217535bc16b826b63fc151337c7bbb34264bda49ab13fa"
+    },
+    {
+      "file": "old-audio/skill/xxtp_chenwu_dongxi_fenming_common_02.mp3",
+      "sha256": "f6167b24ea1890717e356215fc1732e38fd7a2f229a322affa71ca4d2fee2f36"
+    },
+    {
+      "file": "old-audio/skill/xxtp_chenwu_dongxi_fenming_common_03.mp3",
+      "sha256": "9c8d7b40588b38738f141551bdc689af744b3a7f9e7f503166ff59848aa7107a"
+    },
+    {
+      "file": "old-audio/skill/xxtp_guanyu_danxin_awaken_01.mp3",
+      "sha256": "8d26b1cef55ed8c6670898714e5fbd425bc14ed2a443f7242684a1808b98f3d4"
+    },
+    {
+      "file": "old-audio/skill/xxtp_guanyu_danxin_awaken_02.mp3",
+      "sha256": "797f66751023841b93ff2769da12daf722926f1d5ea44d3667f0245e4e45f21f"
+    },
+    {
+      "file": "old-audio/skill/xxtp_guanyu_wusheng_common_01.mp3",
+      "sha256": "df5e0d54054db70396da1e356247e2f0fafcabd2c3ce702197fe5512c6dd991d"
+    },
+    {
+      "file": "old-audio/skill/xxtp_guanyu_wusheng_common_02.mp3",
+      "sha256": "48804ab091681ba212cf703bf2c750fa6ebc1b2314c6781973e6c0fa3b6b7732"
+    },
+    {
+      "file": "old-audio/skill/xxtp_guanyu_yijue_chain_01.mp3",
+      "sha256": "718a5da4291f97c72abe159cbf647bf80c2c5b6a671ba3f7ec456890406a3666"
+    },
+    {
+      "file": "old-audio/skill/xxtp_guanyu_yijue_convert_01.mp3",
+      "sha256": "77c6fd996b0afd5c55b9e983726fe607cab1a8762334712592a76b70eca6aa55"
+    },
+    {
+      "file": "old-audio/skill/xxtp_guanyu_yijue_convert_02.mp3",
+      "sha256": "bc57182d2a6d7d45a2ae3ff0d838ec31a88db2ce590bec8db97910afd7e250ad"
+    },
+    {
+      "file": "old-audio/skill/xxtp_huaxiong_shizhan_common_01.mp3",
+      "sha256": "2fe7aff43a4e501f37500ae5c94a26cf4c7dc6cb19e17d2d5a4202dd5a091d93"
+    },
+    {
+      "file": "old-audio/skill/xxtp_huaxiong_shizhan_common_02.mp3",
+      "sha256": "d9c822f12c1ce31d43960cfa5bf2c3bf7cb199e761070a199e7a7481993ac25a"
+    },
+    {
+      "file": "old-audio/skill/xxtp_huaxiong_yaowu_attack_01.mp3",
+      "sha256": "b8d9267156a0049546bfc4cdefc8b1d8c5fe9b8544d94eba1ca9bcd43df0d2da"
+    },
+    {
+      "file": "old-audio/skill/xxtp_huaxiong_yaowu_attack_02.mp3",
+      "sha256": "9515f6c73a04c4a043defd7f6e9b0318e2b36152a62114f684983d8755baf9d5"
+    },
+    {
+      "file": "old-audio/skill/xxtp_huaxiong_yaowu_counter_01.mp3",
+      "sha256": "dfbba57e48a784db9ce92bb1d3dfe207ce3744af27dec918bfecb3f19904a546"
+    },
+    {
+      "file": "old-audio/skill/xxtp_huaxiong_yaowu_counter_02.mp3",
+      "sha256": "dfe0a520ec29ed08843ed032cb167fb89e8ef7686c2df9666b3f32bf1154bd77"
+    },
+    {
+      "file": "old-audio/skill/xxtp_huaxiong_yaowu_disadvantage_01.mp3",
+      "sha256": "76858067a830dbe20d8f9709f0957ea9190284a15a4e739ab0a4635266d2deb5"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lidian_wangxi_bottom_01.mp3",
+      "sha256": "9a08c76e35412a5126736e22cfb3eadc81a693141ef18796a67fd4ed9a88fd22"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lidian_wangxi_common_01.mp3",
+      "sha256": "f4a530e41e6bd9853d17db18a90403fd653d0b075d451523a74b2ccd7cacea7b"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lidian_wangxi_share_01.mp3",
+      "sha256": "21d666765690e1156e8825dd87cc8619a505c0d6c73d55bbd335290fb3b2bf44"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lidian_xunxun_common_01.mp3",
+      "sha256": "ae31d5cc86172843ee087fa15b519536469fb480a97d255f856ac52164ce2cb9"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lidian_xunxun_common_02.mp3",
+      "sha256": "d4f0f0ad98ebe0a3566a1c0a3d79ee6a9e555e19aa599e7e64cdd4fd0715c6a6"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lijue_guosi_langxi_common_01.mp3",
+      "sha256": "cfbe369050169ebf7c3c17c3d937775b443830c6879c1bdb514f5df712be928c"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lijue_guosi_langxi_common_02.mp3",
+      "sha256": "dd910ef5ec2c0e43fbe2563ba025fced49bb549ce9afa1f5e4b3083934005e82"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lijue_guosi_xiongsuan_grant_luanwu_01.mp3",
+      "sha256": "fd5f97efa476243ee1079157f8823906fcf18f3c79485c1ab038d67014617ce9"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lijue_guosi_xiongsuan_other_01.mp3",
+      "sha256": "e50b989fd9edbd3304302d3adb896ce2b887c9ce8e91f0e372147dac351e8935"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lijue_guosi_xiongsuan_restore_other_01.mp3",
+      "sha256": "b8f9b444f8cc65c857067444a301d344df76db965b68a254a64d3ca7e2a96e08"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lijue_guosi_xiongsuan_restore_self_01.mp3",
+      "sha256": "3f3339609cc69b6188d4aadaa6f11e04460d43418d772ec721ce510dce0ff905"
+    },
+    {
+      "file": "old-audio/skill/xxtp_lijue_guosi_xiongsuan_self_01.mp3",
+      "sha256": "2f16b758618dffce59cd511a7137d9f40d6473dc23a794565f931d0aca48a7d2"
+    },
+    {
+      "file": "old-audio/skill/xxtp_madai_mashu_common_01.mp3",
+      "sha256": "824b97dd46ad82a69adbb0672ccdfe813a6a45083ba35bd492b9b8a2e97115fd"
+    },
+    {
+      "file": "old-audio/skill/xxtp_madai_qianxi_heal_01.mp3",
+      "sha256": "e0804521775141215933f6740543b6c3e04ed51bd5b0fcca071d7b12f7462969"
+    },
+    {
+      "file": "old-audio/skill/xxtp_madai_qianxi_match_01.mp3",
+      "sha256": "da23af993f02fc282e39c0592754d9fc115ee925d457d67d84aef30b8980aac6"
+    },
+    {
+      "file": "old-audio/skill/xxtp_madai_qianxi_mismatch_01.mp3",
+      "sha256": "287b6b183ae1c564ee4c9905e7d28e722c7f1f3507bb67e358d2ccf2ad781e58"
+    },
+    {
+      "file": "old-audio/skill/xxtp_madai_qianxi_set_01.mp3",
+      "sha256": "636cd40cd7b831c93abeb72009132e6c2abe823993bbf9d3acb309f8d9dacf71"
+    },
+    {
+      "file": "old-audio/skill/xxtp_madai_qianxi_set_02.mp3",
+      "sha256": "02841a7652783dbdd32ad0745ace34018b092ccba8ead6711ae9083f4cbf5135"
+    },
+    {
+      "file": "old-audio/skill/xxtp_sunjian_yinghun_common_01.mp3",
+      "sha256": "4424f168ca0ae8ba84eb99f3c64eaae6d658d5d5bbf73985a544ecc1f96fa4fd"
+    },
+    {
+      "file": "old-audio/skill/xxtp_sunjian_yinghun_common_02.mp3",
+      "sha256": "316c5c636688f14feb2bdf243b44f599f0ba885328d2f23facfe690981809810"
+    },
+    {
+      "file": "old-audio/skill/xxtp_sunjian_yinghun_discard_01.mp3",
+      "sha256": "6f9266283397b10c0b17db6d57c6eb395dbbad1452f1c95a9e1494d601521029"
+    },
+    {
+      "file": "old-audio/skill/xxtp_sunjian_yinghun_draw_01.mp3",
+      "sha256": "e7e3ce47111c6f9296446de6f0aa78c7a65b532866e5cda8c4bdbf0f0d207801"
+    },
+    {
+      "file": "old-audio/skill/xxtp_sunjian_yinghun_split_01.mp3",
+      "sha256": "a4fb45bfdc6433c32ab74c87c5bace2bdb26e85e30b515ee64ba21e21828f694"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiahoudun_ganglie_damage_01.mp3",
+      "sha256": "af296b0c446fc2d0b6e40b8595eba0239f3c456eebc9a8e339b0f3943df152ec"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiahoudun_ganglie_discard_01.mp3",
+      "sha256": "e537996a084dc8f7bf33226af1b0d933e8b6859608d4914c93e114aa2e0921a1"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiahoudun_ganglie_draw_01.mp3",
+      "sha256": "60b3d779ae244ca89f3dd225bbc9cb0aebc97881d7bb286e242891a064ea1032"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiahoudun_qingjian_give_01.mp3",
+      "sha256": "6fb88a7e46328754593d8c67f1d6f72f49a9a0cbe4de49ef65a518ad56a73c1e"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiahoudun_qingjian_give_02.mp3",
+      "sha256": "7efdfd2640ac41a08f5d2a92cae73a19fb32085f249ca125d87eae184f8155ab"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiahoudun_qingjian_protect_01.mp3",
+      "sha256": "79c5cc234ebc5e0e9d2f11b78132b0448f743754d8bd8aa1dfe6b082101223ac"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiahoudun_qingjian_protect_02.mp3",
+      "sha256": "b4727074300b555feef397a4a2f0866673325478539b3dc825597a88438b40fa"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_hongyan_common_01.mp3",
+      "sha256": "29ac77fcc2cdfa20a98e453b33a7f95398ed0378ac3e1b248b51e467ce5bf119"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_hongyan_common_02.mp3",
+      "sha256": "126f5b806dd8fd12f2068bc2ba793af7636fb6375b73ab5fd22d77e94e786e66"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_piaoling_lose_hongyan_01.mp3",
+      "sha256": "ade4677e6de8c2d9a56240775ae39da2e6fc933b9484b770f576fc13014a847d"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_piaoling_lose_tianxiang2_01.mp3",
+      "sha256": "12fb3548cc840ed47d4093b5c0c20b6156821c1d17dc83a4cbdebae54298ce7b"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_tianxiang_after_01.mp3",
+      "sha256": "bb6d8d537584199a54fb5632be757f49cebebc2fc804c695d259e07d03d23bb2"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_tianxiang_give_01.mp3",
+      "sha256": "4fa60ddc98da0e07a01b437625ffc72a946341a557bca3fc6d72c215705fa9c3"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_tianxiang_give_02.mp3",
+      "sha256": "fdcb536ec7264dad62b966cd80069d755e255c34dfc4c9877b68cb6ec7489e9a"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_tianxiang_prevent_01.mp3",
+      "sha256": "0eeea383692e5407bbe5eb5d3f57bb7708456b2d8fec223033b32744704a2fd4"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xiaoqiao_tianxiang_prevent_02.mp3",
+      "sha256": "11656a474e36105d23b6a60ff58ad11258d1040263d18e00052dd088df05c1c8"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xuchu_luoyi_disarm_01.mp3",
+      "sha256": "9841437e8521637248b79bdc299e759ed85544960e4f36de37ee368263a1a612"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xuchu_luoyi_self_01.mp3",
+      "sha256": "e0357a4a7635ac9449af446d9f6686f588044e317fb496ed3ae6df0177d3f240"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xuchu_luoyi_self_02.mp3",
+      "sha256": "793c5c9fb61bad9fd312b4589b0536e4b30dba8e98194da4686d27ab0fcbe82e"
+    },
+    {
+      "file": "old-audio/skill/xxtp_xuchu_luoyi_unrespondable_01.mp3",
+      "sha256": "e1e5623db6f365266e2f602031a62bab680922978e15c8541837a6f0192bf1c7"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_benghuai_common_01.mp3",
+      "sha256": "16955f6480dcb5b3ac7fd53c2c28e8d564548dcf73c01f15744eb51e5e18d353"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_benghuai_common_02.mp3",
+      "sha256": "1d993ba2fb1d939a8dd24251cd9f364b5bddefe34699606e7ca223fe211c9a39"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_chengdi_awaken_01.mp3",
+      "sha256": "6df264ee5e467f458f22f564989e8ce49ebf96c69fa765915653e89cc786417e"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_chengdi_awaken_02.mp3",
+      "sha256": "cc7b6e5a4f917ed02bdd464811fc4d746fcb1d60ebf5103a5749eaca9ce05cea"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_duliang_common_01.mp3",
+      "sha256": "b4a0e515f31ae2435790c2e663bd918b552c2f20a1d54c5cbeb3c0612d2049bf"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_duliang_common_02.mp3",
+      "sha256": "77525025f24194a89d61b0cf6878ef3670e5240fed48309575827a8d71ce3882"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_yongsi_discard_01.mp3",
+      "sha256": "bd0a8d011e2f3b79ad3ad8a717c0cf6478a17e30ec8c33b3e90994cd131c6b4b"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_yongsi_draw_01.mp3",
+      "sha256": "81e64344db8758f27f31b4b78eb75c677a77786b3cd9bb5f75d8c66d040ea86b"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_yongsi_draw_02.mp3",
+      "sha256": "9f035d82c3709cc9b6a7d494fcaa095dd07058e96d1846c9c5f7ac716685e943"
+    },
+    {
+      "file": "old-audio/skill/xxtp_yuanshu_yongsi_lose_grain_01.mp3",
+      "sha256": "d7fc77cc463430f6a076cfecc30ba8b24fd9a3fdca45b49d2a7a0ab47cf1c521"
+    },
+    {
+      "file": "old-audio/skill/xxtp_zhangfei_paoxiao_chain_01.mp3",
+      "sha256": "8e1b93aad4b39ffd4556e5665d88b3e92f222108fc959e323ef8dba390f3f35a"
+    },
+    {
+      "file": "old-audio/skill/xxtp_zhangfei_paoxiao_chain_02.mp3",
+      "sha256": "a62cf072c92109b4c5b599e0c08ef6c55c8256e903832673a8f21b90e3787837"
+    },
+    {
+      "file": "old-audio/skill/xxtp_zhangfei_paoxiao_drink_01.mp3",
+      "sha256": "d974b3bf777640cc6e939d6eac4435845aa94755ef30c4c76aa80e6ebb446585"
+    },
+    {
+      "file": "old-audio/skill/xxtp_zhangfei_paoxiao_drink_02.mp3",
+      "sha256": "3e5e6ed618f27a905c15bbbbd34b9ac676be721b5f9122411835869ed7d5b2a4"
+    },
+    {
+      "file": "old-audio/skill/xxtp_zhangfei_shijiu_convert_01.mp3",
+      "sha256": "2a4cfeebe2868446a60cae20766afa06a556615094d00f6fe4c00746dad713ce"
+    },
+    {
+      "file": "old-audio/skill/xxtp_zhangfei_shijiu_convert_02.mp3",
+      "sha256": "2d6edf8906b4913b5f3c37b6e23ac852be261e0c86645be4615c262b4a32d021"
+    }
+  ]
+}

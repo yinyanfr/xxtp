@@ -1,0 +1,1706 @@
+{
+	"revision": "fish-drama3-v1",
+	"records": [
+		{
+			"id": "xxtp_lidian_xunxun_common_01",
+			"character": "lidian",
+			"branch": "xunxun_common",
+			"label": "恂恂①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lidian",
+					"name": "李典",
+					"text": "军中所需，当分缓急。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lidian_xunxun_common_01.mp3",
+			"sha256": "83fe7d2622867a7a4527459c493c04b87fea132aa7d3f1ddd391705be84a1b6d",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lidian_xunxun_common_02",
+			"character": "lidian",
+			"branch": "xunxun_common",
+			"label": "恂恂②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lidian",
+					"name": "李典",
+					"text": "眼前之利，不必尽取。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lidian_xunxun_common_02.mp3",
+			"sha256": "66f806f34134cf4d9cb7253c4b55a690c1027806093c25aeaf6af3d2c819ab52",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lidian_wangxi_share_01",
+			"character": "lidian",
+			"branch": "wangxi_share",
+			"label": "忘隙·摸二交一",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lidian",
+					"name": "李典",
+					"text": "你我各取所需，何必再争？"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lidian_wangxi_share_01.mp3",
+			"sha256": "431669b49679159eface61c16e3cdf0cd85e84826e9e662dbfc4aca5202c4940",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lidian_wangxi_bottom_01",
+			"character": "lidian",
+			"branch": "wangxi_bottom",
+			"label": "忘隙·牌堆底取牌",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lidian",
+					"name": "李典",
+					"text": "且收此物，莫误大事。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lidian_wangxi_bottom_01.mp3",
+			"sha256": "b4455f960e248cb8c5ceacbfaa23cdbf697cc022943d6632cd1fb518eed268f0",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lidian_wangxi_common_01",
+			"character": "lidian",
+			"branch": "wangxi_common",
+			"label": "忘隙·通用",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lidian",
+					"name": "李典",
+					"text": "私怨事小，军务事大。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lidian_wangxi_common_01.mp3",
+			"sha256": "c0be7589244abbb086fb5d7846b855573d2e10415cf2b9494c63c05048977d58",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lidian_die_01",
+			"character": "lidian",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lidian",
+					"name": "李典",
+					"text": "生死自有命，功名不足惜。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_lidian_die_01.mp3",
+			"sha256": "b0229b44c0ac20e5739c4ee0eb0f83f99e84d982bf9e1741cc5d788731f69cb0",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiahoudun_ganglie_damage_01",
+			"character": "xiahoudun",
+			"branch": "ganglie_damage",
+			"label": "刚烈·反伤",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiahoudun",
+					"name": "夏侯惇",
+					"text": "一目虽残，刀锋未钝！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiahoudun_ganglie_damage_01.mp3",
+			"sha256": "8fadf530edaa8626ecb7d6b47fcc8ce0b583b597989de82e8ba8b7f9d65c1d4a",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiahoudun_ganglie_discard_01",
+			"character": "xiahoudun",
+			"branch": "ganglie_discard",
+			"label": "刚烈·弃牌",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiahoudun",
+					"name": "夏侯惇",
+					"text": "卸下兵刃，饶你一命！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiahoudun_ganglie_discard_01.mp3",
+			"sha256": "cc8d026b00ec78c46678e661bc140424e6d64e38f89d47ee99aca08f41aec355",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiahoudun_ganglie_draw_01",
+			"character": "xiahoudun",
+			"branch": "ganglie_draw",
+			"label": "刚烈·摸牌",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiahoudun",
+					"name": "夏侯惇",
+					"text": "莫管我伤，先整兵马！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiahoudun_ganglie_draw_01.mp3",
+			"sha256": "7d34769fa3ba0e98c6e9a91e67d502aa49879b5628df9734087dcf0aa5944ed3",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiahoudun_qingjian_give_01",
+			"character": "xiahoudun",
+			"branch": "qingjian_give",
+			"label": "清俭·分牌①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiahoudun",
+					"name": "夏侯惇",
+					"text": "将士有需，当先济之。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiahoudun_qingjian_give_01.mp3",
+			"sha256": "ed36cb444312967d034dc94771f4202b17133035fd40b636da401c00903d4615",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiahoudun_qingjian_give_02",
+			"character": "xiahoudun",
+			"branch": "qingjian_give",
+			"label": "清俭·分牌②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiahoudun",
+					"name": "夏侯惇",
+					"text": "三军之用，岂可独享？"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiahoudun_qingjian_give_02.mp3",
+			"sha256": "dc5016fa2b121a130ac98d2df8a3572913fa2228d93c9227f55cdd76b47f5578",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiahoudun_qingjian_protect_01",
+			"character": "xiahoudun",
+			"branch": "qingjian_protect",
+			"label": "清俭·代伤①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiahoudun",
+					"name": "夏侯惇",
+					"text": "为将者，岂能坐视士卒赴死！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiahoudun_qingjian_protect_01.mp3",
+			"sha256": "083c6cdfdffb2c9b2c5777e7fd87c6d6e01243970e2263a3c3f0db1a5e69787e",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiahoudun_qingjian_protect_02",
+			"character": "xiahoudun",
+			"branch": "qingjian_protect",
+			"label": "清俭·代伤②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiahoudun",
+					"name": "夏侯惇",
+					"text": "我尚能提刀，何须诸君舍命！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiahoudun_qingjian_protect_02.mp3",
+			"sha256": "f94b4f3253cb0177e3bfa514efc7da3fe52ecc3bc806edc5d78633ebf20d72c7",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiahoudun_die_01",
+			"character": "xiahoudun",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiahoudun",
+					"name": "夏侯惇",
+					"text": "孟德……我来见你了。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_xiahoudun_die_01.mp3",
+			"sha256": "70f7f739825273698a30f65de2471b6fc5ffcd4c6342df675a4d64d8b86be684",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xuchu_luoyi_self_01",
+			"character": "xuchu",
+			"branch": "luoyi_self",
+			"label": "裸衣·弃置自己的牌①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xuchu",
+					"name": "许褚",
+					"text": "卸了这身累赘，再与你战！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xuchu_luoyi_self_01.mp3",
+			"sha256": "43b5c478847726fa819bc8c4de7f1dba43006cac0ad3673533da6ef44488ee09",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xuchu_luoyi_self_02",
+			"character": "xuchu",
+			"branch": "luoyi_self",
+			"label": "裸衣·弃置自己的牌②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xuchu",
+					"name": "许褚",
+					"text": "一身筋骨，便是我的兵甲！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xuchu_luoyi_self_02.mp3",
+			"sha256": "5964945edd802bc826d7aa2e7fc48ae2ba0a122980a9989e84a4c99a32b1ba88",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xuchu_luoyi_disarm_01",
+			"character": "xuchu",
+			"branch": "luoyi_disarm",
+			"label": "裸衣·弃置对方的牌",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xuchu",
+					"name": "许褚",
+					"text": "这点花架子，可护不住你！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xuchu_luoyi_disarm_01.mp3",
+			"sha256": "e1ab40792fc946547c606859a64e0a8484a5fa09dbed7dc1c99bd9daac19e490",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xuchu_luoyi_unrespondable_01",
+			"character": "xuchu",
+			"branch": "luoyi_unrespondable",
+			"label": "裸衣·不可响应",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xuchu",
+					"name": "许褚",
+					"text": "莫躲！与我堂堂正正战上一场！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xuchu_luoyi_unrespondable_01.mp3",
+			"sha256": "eda2acbd851ed63be8e06de3ea1f9c92a8d30092c67df226c26be5f44e74c4cd",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xuchu_die_01",
+			"character": "xuchu",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xuchu",
+					"name": "许褚",
+					"text": "这双手……竟也握不住刀了。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_xuchu_die_01.mp3",
+			"sha256": "7c5f3864e0caac4d35275471764b70db391421a12ed65a872b368d3e59198ebe",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_yijue_convert_01",
+			"character": "guanyu",
+			"branch": "yijue_convert",
+			"label": "义绝·首次转化红杀",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "鼠辈，且试关某之刀！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_yijue_convert_01.mp3",
+			"sha256": "693e1b6fe8989bb04bf7eca8ba73203634c1e9f4eb7d7a81f64cfcd63c949089",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_yijue_convert_02",
+			"character": "guanyu",
+			"branch": "yijue_convert",
+			"label": "义绝·首次转化黑杀",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "贼将，你在看哪里？"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_yijue_convert_02.mp3",
+			"sha256": "ea1469a250fdc7fb78621ea63bdcb5ee05ab31b993b6629ea00ae16aebfc450d",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_yijue_chain_01",
+			"character": "guanyu",
+			"branch": "yijue_chain",
+			"label": "义绝·后续用杀①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "看尔乃插标卖首！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_yijue_chain_01.mp3",
+			"sha256": "1df7eadcb7572894a4e942730061e55d4e05501004528d7db456fc5e89415a55",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_yijue_chain_02",
+			"character": "guanyu",
+			"branch": "yijue_chain",
+			"label": "义绝·后续用杀②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "哼，又一个刀下之鬼！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_yijue_chain_02.mp3",
+			"sha256": "f6e109a92f92bbc16be49cc996d5f4795ce29a2d82cd439811b808e6f9499255",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_yijue_special_01",
+			"character": "guanyu",
+			"branch": "yijue_special",
+			"label": "义绝·特殊",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "难道非要以刀开路……不，兄长尚在等我！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_yijue_special_01.mp3",
+			"sha256": "ed2ba1c916a6711561d37e1d4137cc97b14ed0831f2bef1ccb145e34b415f465",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_danxin_awaken_01",
+			"character": "guanyu",
+			"branch": "danxin_awaken",
+			"label": "丹心",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "曹公之恩已报，兄长之约未忘。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_danxin_awaken_01.mp3",
+			"sha256": "989a63aba45d4897db13d7a094b0f4c29b334a4f963b5da37a49f2aa8947a49f",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_wusheng_common_01",
+			"character": "guanyu",
+			"branch": "wusheng_common",
+			"label": "武圣①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "刀锋所向，不负吾心。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_wusheng_common_01.mp3",
+			"sha256": "dccfdfdc40b9c9516a1dd773d50c96d740763f3b11f9e4cc082fcdac1f3c125c",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_wusheng_common_02",
+			"character": "guanyu",
+			"branch": "wusheng_common",
+			"label": "武圣②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "心中有义，刀下无惧！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_wusheng_common_02.mp3",
+			"sha256": "47010106282999ffca8fae7e6189a698e02b6fa231169d8dd7f852a7a5ea4183",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_wusheng_common_03",
+			"character": "guanyu",
+			"branch": "wusheng_common",
+			"label": "武圣③",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "一刀既出，问心无愧！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_guanyu_wusheng_common_03.mp3",
+			"sha256": "34f270785dc200d44adc5f9b2c52acba757cf052b41d064b97a60fca9a797d47",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_die_01",
+			"character": "guanyu",
+			"branch": "die",
+			"label": "阵亡·丹心觉醒前",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "兄长……竟不能相见了。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_guanyu_die_01.mp3",
+			"sha256": "b29a09321152f6b1c8d90f50ffd12bac49e348299edad238646c9c0e20d0094c",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_guanyu_die_02",
+			"character": "guanyu",
+			"branch": "die",
+			"label": "阵亡·丹心觉醒后",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guanyu",
+					"name": "关羽",
+					"text": "关某有负兄长之托，无负桃园之誓。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_guanyu_die_02.mp3",
+			"sha256": "561647f7771edad77a133ab2e632076ed15bfdf12419f3ed1c077a405df6ae36",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_zhangfei_paoxiao_chain_01",
+			"character": "zhangfei",
+			"branch": "paoxiao_chain",
+			"label": "咆哮·连杀①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "zhangfei",
+					"name": "张飞",
+					"text": "还没打够！再来！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_zhangfei_paoxiao_chain_01.mp3",
+			"sha256": "aa0a71bc9d5319cb809b94674f55be8c1b9a535e6adcf0a43f8006e07b8f2014",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_zhangfei_paoxiao_chain_02",
+			"character": "zhangfei",
+			"branch": "paoxiao_chain",
+			"label": "咆哮·连杀②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "zhangfei",
+					"name": "张飞",
+					"text": "哈哈！俺正打得兴起！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_zhangfei_paoxiao_chain_02.mp3",
+			"sha256": "aadcb88890bf2e831d60278c32ef2b6e29b92b235935406bf7752712db923e46",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_zhangfei_paoxiao_drink_01",
+			"character": "zhangfei",
+			"branch": "paoxiao_drink",
+			"label": "咆哮·被抵消后饮酒①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "zhangfei",
+					"name": "张飞",
+					"text": "躲得好！待俺再饮一口！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_zhangfei_paoxiao_drink_01.mp3",
+			"sha256": "883cd76f131a49294f79f3baaf557b3ed6bd72fd16d86e5e56ab0ba7a84f03d8",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_zhangfei_paoxiao_drink_02",
+			"character": "zhangfei",
+			"branch": "paoxiao_drink",
+			"label": "咆哮·被抵消后饮酒②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "zhangfei",
+					"name": "张飞",
+					"text": "好！待俺饮罢，再战！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_zhangfei_paoxiao_drink_02.mp3",
+			"sha256": "aab6b61f73dd3df9f46b08559bcea1d1e4e1536eec7382cba922ee5fb67ad96a",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_zhangfei_shijiu_convert_01",
+			"character": "zhangfei",
+			"branch": "shijiu_convert",
+			"label": "嗜酒①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "zhangfei",
+					"name": "张飞",
+					"text": "俺听不懂，拿酒来！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_zhangfei_shijiu_convert_01.mp3",
+			"sha256": "0dd88f969172665f774368a585c9d3b53027395a96a8450310090ab12c451550",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_zhangfei_shijiu_convert_02",
+			"character": "zhangfei",
+			"branch": "shijiu_convert",
+			"label": "嗜酒②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "zhangfei",
+					"name": "张飞",
+					"text": "用什么计谋，看俺喝了这坛，杀穿他千军万马！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_zhangfei_shijiu_convert_02.mp3",
+			"sha256": "876d898cf3a4c2ab42d6c1eca15f68e52c0b63ba8d999d9c87ffd6f7d079d72a",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_zhangfei_die_01",
+			"character": "zhangfei",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "zhangfei",
+					"name": "张飞",
+					"text": "大哥……俺又让你操心了。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_zhangfei_die_01.mp3",
+			"sha256": "a405053b0f9bd629ac4618ee995b24bd6d73e850abbd508f73a46458e105a011",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_qianxi_set_01",
+			"character": "madai",
+			"branch": "qianxi_set",
+			"label": "潜袭·布伏①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "且按兵不动，静候其隙。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_madai_qianxi_set_01.mp3",
+			"sha256": "b0df7a8dce467268d6d5c30321390535578ad77a443f2517607cd06515686082",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_qianxi_set_02",
+			"character": "madai",
+			"branch": "qianxi_set",
+			"label": "潜袭·布伏②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "诸部隐蔽，听我号令。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_madai_qianxi_set_02.mp3",
+			"sha256": "4f2e9de26731add740961df904a3f793e9fa17c0390b7d52463c8844f33aa78d",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_qianxi_draw_01",
+			"character": "madai",
+			"branch": "qianxi_draw",
+			"label": "潜袭·只摸牌",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "虚招令旗，以之惑敌。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_madai_qianxi_draw_01.mp3",
+			"sha256": "2a7f5bff2cce524372b3ac7235d6d1f780b0d5b5c47afd29f054ddadba7bfde5",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_qianxi_match_01",
+			"character": "madai",
+			"branch": "qianxi_match",
+			"label": "潜袭·同色",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "正中下怀，截住去路！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_madai_qianxi_match_01.mp3",
+			"sha256": "b9090074151f661f74e76aba46eb3b6ec8fd524adf3307590227fd1778b9886e",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_qianxi_mismatch_01",
+			"character": "madai",
+			"branch": "qianxi_mismatch",
+			"label": "潜袭·异色",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "擒敌不成，且收其辎重。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_madai_qianxi_mismatch_01.mp3",
+			"sha256": "0e66f2d02a4783d8961632dee36dbff8925cc56d84630c3e3412d12e4c97bec6",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_qianxi_heal_01",
+			"character": "madai",
+			"branch": "qianxi_heal",
+			"label": "潜袭·回合内回收",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "援兵既至，便截其粮道！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_madai_qianxi_heal_01.mp3",
+			"sha256": "a4cbc2e8b8bc54717b3f3c09b507b70e619e2e388cfeaa3f9dcaa33dd0f4c61c",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_qianxi_heal_02",
+			"character": "madai",
+			"branch": "qianxi_heal",
+			"label": "潜袭·回合外回收",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "良机已失，收兵。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_madai_qianxi_heal_02.mp3",
+			"sha256": "6183cdb82c571aa6058eff7a9eebe8239bb2e01bc0e5636db4ca903b29a35d33",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_mashu_common_01",
+			"character": "madai",
+			"branch": "mashu_common",
+			"label": "马术（备用）",
+			"reserve": true,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "轻骑疾进，莫惊敌阵。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_madai_mashu_common_01.mp3",
+			"sha256": "755b790e299d8b305e48c3f2857f65a6f56f1f3195c2ed902d17ae6eee017623",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_madai_die_01",
+			"character": "madai",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "madai",
+					"name": "马岱",
+					"text": "一生待时而动……奈何时不我待。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_madai_die_01.mp3",
+			"sha256": "a34804b2687ecd0b08d73b55b5aedff936dba962bfeafce0a592707403f86733",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_sunjian_yinghun_draw_01",
+			"character": "sunjian",
+			"branch": "yinghun_draw",
+			"label": "英魂·补给",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "sunjian",
+					"name": "孙坚",
+					"text": "粮械俱备，诸君放手一战！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_sunjian_yinghun_draw_01.mp3",
+			"sha256": "464fe26e3fbc8e08ecac8887dfef66975dafbcc99d5d555c4783c654ddf01629",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_sunjian_yinghun_discard_01",
+			"character": "sunjian",
+			"branch": "yinghun_discard",
+			"label": "英魂·削弱",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "sunjian",
+					"name": "孙坚",
+					"text": "今日便叫你损兵折甲！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_sunjian_yinghun_discard_01.mp3",
+			"sha256": "0d73a1d5d4f9470a2eaec34887e1c894096a10eda4a510ac5b96c2d8a6134879",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_sunjian_yinghun_split_01",
+			"character": "sunjian",
+			"branch": "yinghun_split",
+			"label": "英魂·不同角色①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "sunjian",
+					"name": "孙坚",
+					"text": "赏罚有序，方能号令三军。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_sunjian_yinghun_split_01.mp3",
+			"sha256": "d235eee6e8b8c6c1dae0a4fdc13f1bb630e87db99dee48c594eeac7bed87035a",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_sunjian_yinghun_split_02",
+			"character": "sunjian",
+			"branch": "yinghun_split",
+			"label": "英魂·不同角色②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "sunjian",
+					"name": "孙坚",
+					"text": "壮我军威，挫敌之锐！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_sunjian_yinghun_split_02.mp3",
+			"sha256": "b8356425178d05642f08d95eed02e1f7c2222f2848ae7238b1786665796fdf75",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_sunjian_yinghun_common_02",
+			"character": "sunjian",
+			"branch": "yinghun_common",
+			"label": "英魂·通用",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "sunjian",
+					"name": "孙坚",
+					"text": "我虽负伤，三军不可失锐！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_sunjian_yinghun_common_02.mp3",
+			"sha256": "46a60f94e1e0f4580c6597003fdd9a1f44b43b7c2698bded8d8583bf63fa3296",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_sunjian_die_01",
+			"character": "sunjian",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "sunjian",
+					"name": "孙坚",
+					"text": "伯符，继我之军，承我之志。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_sunjian_die_01.mp3",
+			"sha256": "908096f6e283e60e7a6e46423d97c7122465c443aeb487818d50af86baa0e06e",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_tianxiang_prevent_01",
+			"character": "xiaoqiao",
+			"branch": "tianxiang_prevent",
+			"label": "天香·防伤①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "君且息怒，莫惊了庭前花。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_tianxiang_prevent_01.mp3",
+			"sha256": "40eb4f01a0ba1f84c53768af1f7ac1601b5b3ffc03fa990fc7436ef65b6a2019",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_tianxiang_prevent_02",
+			"character": "xiaoqiao",
+			"branch": "tianxiang_prevent",
+			"label": "天香·防伤②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "暂收刀兵，且听妾身一言。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_tianxiang_prevent_02.mp3",
+			"sha256": "1d6856a53d318fafd35a6b0dbfe5cd0bf66af27162948e0b61ddfc8c1133147f",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_tianxiang_give_01",
+			"character": "xiaoqiao",
+			"branch": "tianxiang_give",
+			"label": "天香·赠牌①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "一枝芳菲，聊表心意。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_tianxiang_give_01.mp3",
+			"sha256": "4d02294406b1903fd57cb5dda711cc21202ff038e338e156a624fe2db59f1fb4",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_tianxiang_give_02",
+			"character": "xiaoqiao",
+			"branch": "tianxiang_give",
+			"label": "天香·赠牌②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "此物最相思。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_tianxiang_give_02.mp3",
+			"sha256": "1a0dc4b21c42d12dcb7be290199b76ba7f1ea33315ed008b5e8fda7391cfba10",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_tianxiang_after_01",
+			"character": "xiaoqiao",
+			"branch": "tianxiang_after",
+			"label": "天香·失去体力",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "花落无声，余香犹在。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_tianxiang_after_01.mp3",
+			"sha256": "667ec0675caa95e7d43e40da070fce9c66770a3cfb01308da34a0c2643b1bfe1",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_hongyan_common_01",
+			"character": "xiaoqiao",
+			"branch": "hongyan_common",
+			"label": "红颜①（备用）",
+			"reserve": true,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "世间颜色，又岂止一种？"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_hongyan_common_01.mp3",
+			"sha256": "6d7cf067d50c014bc400e57480c497a5f7b99bb543e6996a69dc5e63b6325dca",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_hongyan_common_02",
+			"character": "xiaoqiao",
+			"branch": "hongyan_common",
+			"label": "红颜②（备用）",
+			"reserve": true,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "纵是浓墨，亦可点染春色。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_hongyan_common_02.mp3",
+			"sha256": "29a152220831527f0877558bc2d882964e89d5532fcb7434c24a2a465cc33e74",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_piaoling_lose_tianxiang2_01",
+			"character": "xiaoqiao",
+			"branch": "piaoling_lose_tianxiang2",
+			"label": "飘零·失去天香②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "江南春已尽，花落随风去。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_piaoling_lose_tianxiang2_01.mp3",
+			"sha256": "a42a6b048709d3cd4736862e49b9677e3fb58f561dc4bedf982e9b92cd14391d",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_piaoling_lose_hongyan_01",
+			"character": "xiaoqiao",
+			"branch": "piaoling_lose_hongyan",
+			"label": "飘零·失去红颜",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "容色何足惜？此心不可欺。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_xiaoqiao_piaoling_lose_hongyan_01.mp3",
+			"sha256": "c7e60a75ed126be20a78ef9d31b3cb25f14b78dddebda14853a703d5a7aca804",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_xiaoqiao_die_01",
+			"character": "xiaoqiao",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "xiaoqiao",
+					"name": "小乔",
+					"text": "零落成泥碾作尘，只有香如故。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_xiaoqiao_die_01.mp3",
+			"sha256": "b88de29aa61100747ed28573898b7ba91125bdc82b516f25db68ecb9f40a224e",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_chenwu_dongxi_fenming_common_01",
+			"character": "chenwu_dongxi",
+			"branch": "fenming_common",
+			"label": "奋命①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "chenwu",
+					"name": "陈武",
+					"text": "诸船相接，直捣敌阵！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_chenwu_dongxi_fenming_common_01.mp3",
+			"sha256": "e63ccb5205d25276461f97f20b71f42244398512204155f5eea8f52305d8c393",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_chenwu_dongxi_fenming_common_02",
+			"character": "chenwu_dongxi",
+			"branch": "fenming_common",
+			"label": "奋命②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "dongxi",
+					"name": "董袭",
+					"text": "系此舟楫，以命相托！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_chenwu_dongxi_fenming_common_02.mp3",
+			"sha256": "1a3794a81e9ddb55b7f631e284ee488ca841686dc10065ea0cf0c233c5f67382",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_chenwu_dongxi_fenming_common_03",
+			"character": "chenwu_dongxi",
+			"branch": "fenming_common",
+			"label": "奋命③",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "chenwu",
+					"name": "陈武",
+					"text": "此战可有退路？"
+				},
+				{
+					"speaker": "dongxi",
+					"name": "董袭",
+					"text": "唯有向前！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_chenwu_dongxi_fenming_common_03.mp3",
+			"sha256": "180583f7f880b82a2f8b8808d4658ab6f48beff949c3bf5672d82da97162a78e",
+			"cuePoints": [1.8131]
+		},
+		{
+			"id": "xxtp_chenwu_dongxi_duanxie_common_01",
+			"character": "chenwu_dongxi",
+			"branch": "duanxie_common",
+			"label": "断绁①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "chenwu",
+					"name": "陈武",
+					"text": "短兵相接，谁也别想抽身！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_chenwu_dongxi_duanxie_common_01.mp3",
+			"sha256": "2313d2aff1e73d7949d3bbb4ebe2cd5a5ad92d85ddd245892d92c45c3bdf35d2",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_chenwu_dongxi_duanxie_common_02",
+			"character": "chenwu_dongxi",
+			"branch": "duanxie_common",
+			"label": "断绁②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "dongxi",
+					"name": "董袭",
+					"text": "缆绳既断，诸君奋力向前！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_chenwu_dongxi_duanxie_common_02.mp3",
+			"sha256": "75a47335d6bee204a87c536779e7cfed23a5cd801d044f8035078914ff78b8f9",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_chenwu_dongxi_duanxie_common_03",
+			"character": "chenwu_dongxi",
+			"branch": "duanxie_common",
+			"label": "断绁③",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "chenwu",
+					"name": "陈武",
+					"text": "今日非生即死！"
+				},
+				{
+					"speaker": "dongxi",
+					"name": "董袭",
+					"text": "斩缆，进军！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_chenwu_dongxi_duanxie_common_03.mp3",
+			"sha256": "1ceb3d5c2b71489a43512625c12d282c4b29da8adc638bc779e1769a2f5c783b",
+			"cuePoints": [2.4912]
+		},
+		{
+			"id": "xxtp_chenwu_dongxi_die_01",
+			"character": "chenwu_dongxi",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "chenwu",
+					"name": "陈武",
+					"text": "有此一战，不负此生！"
+				},
+				{
+					"speaker": "dongxi",
+					"name": "董袭",
+					"text": "有君相伴，夫复何求！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_chenwu_dongxi_die_01.mp3",
+			"sha256": "84ee48011625caee91618193dbb8d5d3eec3081ea07adfe543a5956d1d40aeef",
+			"cuePoints": [3.3281]
+		},
+		{
+			"id": "xxtp_huaxiong_yaowu_attack_01",
+			"character": "huaxiong",
+			"branch": "yaowu_attack",
+			"label": "耀武·追击①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "关东群雄，不过如此！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_huaxiong_yaowu_attack_01.mp3",
+			"sha256": "39394c9ab1da776194c564ff6568b5da50a3d7a300e82a17972ceb37e614740a",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_huaxiong_yaowu_attack_02",
+			"character": "huaxiong",
+			"branch": "yaowu_attack",
+			"label": "耀武·追击②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "下一招要了你的狗命！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_huaxiong_yaowu_attack_02.mp3",
+			"sha256": "7d55cacd32546c16e40b2eb80042e3160abe59c19b78d39e0205006e43b88336",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_huaxiong_yaowu_counter_01",
+			"character": "huaxiong",
+			"branch": "yaowu_counter",
+			"label": "耀武·反击①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "让你一招，又有何妨！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_huaxiong_yaowu_counter_01.mp3",
+			"sha256": "220d80e57dc31ddc975dc1343691ee598fa2bbdcc861f2e69b22a4c9153dfd63",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_huaxiong_yaowu_counter_02",
+			"character": "huaxiong",
+			"branch": "yaowu_counter",
+			"label": "耀武·反击②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "别以为能得了本将的便宜！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_huaxiong_yaowu_counter_02.mp3",
+			"sha256": "20e31e25a0fda29af8105450917ee5591539cbbcd106599dd30f8e53e1e324a3",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_huaxiong_yaowu_disadvantage_01",
+			"character": "huaxiong",
+			"branch": "yaowu_disadvantage",
+			"label": "耀武·劣势①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "竟有如此力气！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_huaxiong_yaowu_disadvantage_01.mp3",
+			"sha256": "1e1694261c24db1aa406c0fa24fb10b66ea8d86ddf4226ddca1e7c33bad48314",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_huaxiong_yaowu_disadvantage_02",
+			"character": "huaxiong",
+			"branch": "yaowu_disadvantage",
+			"label": "耀武·劣势②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "不好，今日不宜出战。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_huaxiong_yaowu_disadvantage_02.mp3",
+			"sha256": "1b61eed074edefeb85c27be87c595ef7acd95a20edf51768eee8d8bdbed6ab39",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_huaxiong_shizhan_common_01",
+			"character": "huaxiong",
+			"branch": "shizhan_common",
+			"label": "势斩①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "城下诸将，谁来领死！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_huaxiong_shizhan_common_01.mp3",
+			"sha256": "0f3103da30f574dc1ba39fb9b522f3b827affa7bf3ed771efb16da514088b26c",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_huaxiong_shizhan_common_02",
+			"character": "huaxiong",
+			"branch": "shizhan_common",
+			"label": "势斩②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "今日血流成河，多斩一人不多！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_huaxiong_shizhan_common_02.mp3",
+			"sha256": "6aee354332de19f6e28eff2302e35ab055a20dc55c12b11d86143340fdb77702",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_huaxiong_die_01",
+			"character": "huaxiong",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "huaxiong",
+					"name": "华雄",
+					"text": "无名之辈，竟钻了本将的空子……"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_huaxiong_die_01.mp3",
+			"sha256": "a89957dd147e852e1e6c6fea7ba00e6c974475184f8cfd21504efd7329a2e33a",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_duliang_common_01",
+			"character": "yuanshu",
+			"branch": "duliang_common",
+			"label": "督粮①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "各部粮秣，先缴一成于我。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_duliang_common_01.mp3",
+			"sha256": "66c4131e9cb2bc0e04ad087e453e7401b02113fffcef053da507698a0276f4dd",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_duliang_common_02",
+			"character": "yuanshu",
+			"branch": "duliang_common",
+			"label": "督粮②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "尔等只管征战，粮秣听我调度。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_duliang_common_02.mp3",
+			"sha256": "b50baf80bac73caab0fc2f412ba182414e83c4c277a19d3549d140f4c31514f7",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_yongsi_draw_01",
+			"character": "yuanshu",
+			"branch": "yongsi_draw",
+			"label": "庸肆·摸牌①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "天下诸侯，不过召之即来，挥之即去！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_yongsi_draw_01.mp3",
+			"sha256": "870932fd29dab75bbbaec6e98ba20f080c075590101acfb89d2fbb02ac6cd86e",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_yongsi_draw_02",
+			"character": "yuanshu",
+			"branch": "yongsi_draw",
+			"label": "庸肆·摸牌②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "粮秣充足，来多少人我都养得起！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_yongsi_draw_02.mp3",
+			"sha256": "4b95a421badc71169049d9ebf88d1da4ef1d6c6e204b472a55e376090be776ea",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_yongsi_discard_01",
+			"character": "yuanshu",
+			"branch": "yongsi_discard",
+			"label": "庸肆·弃牌①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "库中还有的是，扔了便是。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_yongsi_discard_01.mp3",
+			"sha256": "27c1936795c0db2bf48070a3e52856da9e0dcde6b9c1bee286f9d67400b81433",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_yongsi_discard_02",
+			"character": "yuanshu",
+			"branch": "yongsi_discard",
+			"label": "庸肆·弃牌②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "这些都没用，继续找朕的玉玺！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_yongsi_discard_02.mp3",
+			"sha256": "1794924acd2fb2e005b9e1f3cdac7f0043c8295bb4b5201d21a0eafacf1f52ef",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_yongsi_lose_grain_01",
+			"character": "yuanshu",
+			"branch": "yongsi_lose_grain",
+			"label": "庸肆·被夺粮",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "放肆！竟敢劫我袁氏的军粮！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_yongsi_lose_grain_01.mp3",
+			"sha256": "285cafd7b12225537eab4bacb3c63795e587701d3424e0c239951e17eac8c1a3",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_chengdi_awaken_01",
+			"character": "yuanshu",
+			"branch": "chengdi_awaken",
+			"label": "称帝",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "粮足兵盛，天命岂在他人？"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_chengdi_awaken_01.mp3",
+			"sha256": "9510921947d88b9e7fa0738de30bb5c4383069d68861c2e247c7ef0bc7183062",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_benghuai_common_01",
+			"character": "yuanshu",
+			"branch": "benghuai_common",
+			"label": "崩坏①",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "粮草不足？再征！再征！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_benghuai_common_01.mp3",
+			"sha256": "c9de68187567a9b70e2e8b271d6537e7e421a629f37316bb78b9d3594ef18b38",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_benghuai_common_02",
+			"character": "yuanshu",
+			"branch": "benghuai_common",
+			"label": "崩坏②",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "朕的百官呢？朕的军队呢！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_yuanshu_benghuai_common_02.mp3",
+			"sha256": "9fead1d153a5c4db24a51ca734e5aa8fa9ee21c9efee42553ac63cd6dfb6ff64",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_die_01",
+			"character": "yuanshu",
+			"branch": "die",
+			"label": "阵亡·称帝觉醒前",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "粮草都给你，饶朕一命，好不好，好不好……"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_yuanshu_die_01.mp3",
+			"sha256": "9f5be782a5f609acfded7cacd84e98448b5696b8819cbfd4b692270c68087251",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_yuanshu_die_02",
+			"character": "yuanshu",
+			"branch": "die",
+			"label": "阵亡·称帝觉醒后",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "yuanshu",
+					"name": "袁术",
+					"text": "玉玺……朕还有玉玺……"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_yuanshu_die_02.mp3",
+			"sha256": "038023c41a0bdc8a8fbcebd495ac3c7f744176e5693a3dc9b5b19299f9f98954",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lijue_guosi_langxi_common_01",
+			"character": "lijue_guosi",
+			"branch": "langxi_common",
+			"label": "狼袭",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lijue",
+					"name": "李傕",
+					"text": "趁其不备，杀入阵中！"
+				},
+				{
+					"speaker": "guosi",
+					"name": "郭汜",
+					"text": "今夜便叫他不得安宁！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lijue_guosi_langxi_common_01.mp3",
+			"sha256": "f3fc007e44e53c576f71f2d30e4233b8dd97edd77e6b0c4c260f191f5847ee58",
+			"cuePoints": [2.8547]
+		},
+		{
+			"id": "xxtp_lijue_guosi_xiongsuan_other_01",
+			"character": "lijue_guosi",
+			"branch": "xiongsuan_other",
+			"label": "凶算·伤害他人",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lijue",
+					"name": "李傕",
+					"text": "你先吃些苦头，我等自有后计。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lijue_guosi_xiongsuan_other_01.mp3",
+			"sha256": "b3f5a0d74f580b224a9baf6f803e873f60a97ff0b78fb1dd2e3f7cf790b66e0b",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lijue_guosi_xiongsuan_restore_self_01",
+			"character": "lijue_guosi",
+			"branch": "xiongsuan_restore_self",
+			"label": "凶算·恢复自身凶算",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lijue",
+					"name": "李傕",
+					"text": "诸君凯旋之日，必以金帛相与。"
+				},
+				{
+					"speaker": "guosi",
+					"name": "郭汜",
+					"text": "嘿，这买卖划算，下回再送一批。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lijue_guosi_xiongsuan_restore_self_01.mp3",
+			"sha256": "474a6910026504a9b1fcf361160600530307ee17635527fae5f7c45c96a3aca1",
+			"cuePoints": [3.9043]
+		},
+		{
+			"id": "xxtp_lijue_guosi_xiongsuan_restore_self_langxi_01",
+			"character": "lijue_guosi",
+			"branch": "xiongsuan_restore_self_langxi",
+			"label": "凶算·恢复自身狼袭",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guosi",
+					"name": "郭汜",
+					"text": "整顿人马，杀他个回马枪！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lijue_guosi_xiongsuan_restore_self_langxi_01.mp3",
+			"sha256": "da043a6bf7d14a800ab718f769214941d9e61411edc79b39ead63b40de2e97df",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lijue_guosi_xiongsuan_restore_other_01",
+			"character": "lijue_guosi",
+			"branch": "xiongsuan_restore_other",
+			"label": "凶算·恢复他人限定技",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lijue",
+					"name": "李傕",
+					"text": "你的刀，不该就此入鞘。"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lijue_guosi_xiongsuan_restore_other_01.mp3",
+			"sha256": "f0ecac652b0d0316a4ce68a471aea584bada25bfcb20e41ed2b9585526f2a38e",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lijue_guosi_xiongsuan_grant_self_luanwu_01",
+			"character": "lijue_guosi",
+			"branch": "xiongsuan_grant_self_luanwu",
+			"label": "凶算·授予自身乱武",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lijue",
+					"name": "李傕",
+					"text": "长安管不住了，我等又当如何？"
+				},
+				{
+					"speaker": "guosi",
+					"name": "郭汜",
+					"text": "那就见谁杀谁！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lijue_guosi_xiongsuan_grant_self_luanwu_01.mp3",
+			"sha256": "5a66ff1437139b877bfeeb8b9ed3d2e58e7826fc8fa821688e48f9ed9d6a6e4b",
+			"cuePoints": [3.0156]
+		},
+		{
+			"id": "xxtp_lijue_guosi_xiongsuan_grant_luanwu_01",
+			"character": "lijue_guosi",
+			"branch": "xiongsuan_grant_luanwu",
+			"label": "凶算·授予他人乱武",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "guosi",
+					"name": "郭汜",
+					"text": "给他一把刀，让这天下再乱上几分！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/skill/xxtp_lijue_guosi_xiongsuan_grant_luanwu_01.mp3",
+			"sha256": "82c1a4e1586394d3d407a8958a48e400da3a7dfd1cef6edc562da662152f72bc",
+			"cuePoints": []
+		},
+		{
+			"id": "xxtp_lijue_guosi_die_01",
+			"character": "lijue_guosi",
+			"branch": "die",
+			"label": "阵亡",
+			"reserve": false,
+			"segments": [
+				{
+					"speaker": "lijue",
+					"name": "李傕",
+					"text": "你若不轻举妄动……大事本可成……"
+				},
+				{
+					"speaker": "guosi",
+					"name": "郭汜",
+					"text": "若非你瞻前顾后……大事早就成了！"
+				}
+			],
+			"file": "audio/fish-drama3-v1/die/xxtp_lijue_guosi_die_01.mp3",
+			"sha256": "c668af9ddbe0235cbbff06482fe035bd40b6c72dd2db0663da83392ed3e57638",
+			"cuePoints": [5.6919]
+		}
+	]
+}

@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile, access } from "node:fs/promises";
 import ts from "typescript";
+import "./check-voices.mjs";
 
 // 只解析展示常量，不导入技能模块，不执行引擎或游戏结算代码。
 async function literal(file, name) {
@@ -31,7 +32,8 @@ async function literal(file, name) {
 
 const characters = await literal("src/characters.ts", "characterDefinitions");
 const skills = await literal("src/skills.ts", "skillDescriptions");
-const voices = await literal("src/audio.ts", "lines");
+const { records: voiceRecords, revision: voiceRevision } = JSON.parse(await readFile("src/voice-lines.json", "utf8"));
+const voices = Object.groupBy(voiceRecords, record => record.character);
 const content = JSON.parse(await readFile("site/content.json", "utf8"));
 const info = JSON.parse(await readFile("info.json", "utf8"));
 const artwork = JSON.parse(await readFile("artwork.json", "utf8"));
@@ -60,7 +62,7 @@ const brochure = content.brochure;
 if (!brochure || !brochure.kicker || !brochure.intro || !brochure.quote || !brochure.statement || !brochure.source || !Array.isArray(brochure.principles) || brochure.principles.length !== 3 || brochure.principles.some(item => !item.title || !item.body) || !Array.isArray(brochure.reference) || brochure.reference.length !== 5 || brochure.reference.some(item => !item.title || !item.body)) {
 	throw new Error("缺少介绍书的标题理念、设计原则或版本资料。");
 }
-const voiceCount = Object.values(voices).flatMap(Object.values).flat().length;
+const voiceCount = voiceRecords.length;
 const stats = [
 	{ value: characters.length, label: "武将牌" },
 	{ value: characters.reduce((sum, character) => sum + character.skills.length, 0), label: "初始技能" },
@@ -74,24 +76,22 @@ for (const character of characters) {
 	}
 	await access(`${artwork.source}/portraits/${character.portrait.replace(/\.webp$/, ".png")}`);
 	await access(`${artwork.distribution}/portraits/${character.portrait}`);
-	const branches = voices[character.id.replace(/^xxtp_/, "")];
-	if (!branches) throw new Error(`缺少 ${character.id} 的配音`);
-	for (const [branch, texts] of Object.entries(branches)) {
-		for (let i = 0; i < texts.length; i++) {
-			await access(`audio/${branch === "die" ? "die" : "skill"}/${character.id}_${branch}_${String(i + 1).padStart(2, "0")}.mp3`);
-		}
+	const records = voices[character.id.replace(/^xxtp_/, "")];
+	if (!records) throw new Error(`缺少 ${character.id} 的配音`);
+	for (const record of records) {
+		await access(record.file);
 	}
 }
 await rm("dist/site", { recursive: true, force: true });
 await mkdir("dist/site", { recursive: true });
 for (const file of ["style.css", "app.js"]) await cp(`site/${file}`, `dist/site/${file}`);
 // 图片使用独立美术修订路径，避免同一扩展版本下继续命中旧封面或立绘缓存。
-await writeFile("dist/site/index.html", (await readFile("site/index.html", "utf8")).replace("./cover.webp", `./cover/${artwork.revision}/cover.webp`).replace("./app.js", `./app.js?art=${artwork.revision}`).replace("./style.css", `./style.css?art=${artwork.revision}`));
+await writeFile("dist/site/index.html", (await readFile("site/index.html", "utf8")).replace("./cover.webp", `./cover/${artwork.revision}/cover.webp`).replace("./app.js", `./app.js?art=${artwork.revision}&voice=${voiceRevision}`).replace("./style.css", `./style.css?art=${artwork.revision}`));
 await cp("audio", "dist/site/audio", { recursive: true });
 await cp(`${artwork.distribution}/portraits`, `dist/site/portraits/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
 await cp(`${artwork.distribution}/cover`, `dist/site/cover/${artwork.revision}`, { recursive: true, filter: source => !source.endsWith(".DS_Store") });
-await cp("assets/下限突破-完整配音/LICENSE-NOTICE.md", "dist/site/AUDIO-LICENSE-NOTICE.md");
+await cp("assets/新版配音/LICENSE-NOTICE.md", "dist/site/AUDIO-LICENSE-NOTICE.md");
 await cp("LICENSE", "dist/site/LICENSE");
-await writeFile("dist/site/data.json", JSON.stringify({ characters, skills, voices, content, overview, stats, version: info.version, artRevision: artwork.revision }));
+await writeFile("dist/site/data.json", JSON.stringify({ characters, skills, voices, content, overview, stats, version: info.version, artRevision: artwork.revision, voiceRevision }));
 await writeFile("dist/site/.nojekyll", "");
 console.log(`网站生成完成：${characters.length} 名武将，${stats[1].value} 个初始技能，${voiceCount} 条语音 → dist/site/`);

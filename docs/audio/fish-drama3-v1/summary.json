@@ -1,0 +1,16 @@
+{
+	"count": 98,
+	"output_median_lufs": -16.78,
+	"output_range_lufs": [
+		-20.51,
+		-13.93
+	],
+	"max_output_dbtp": -1.23,
+	"peak_over_minus_1": [],
+	"gain_range_db": [
+		-6.94,
+		0.55
+	],
+	"unchanged_count": 1,
+	"human_review": "用户确认候选v1通过；未另行记录98条逐句后期听审"
+}

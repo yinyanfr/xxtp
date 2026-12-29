@@ -64,16 +64,13 @@ try {
 			const { id, name, title, group, hp, portrait } = character;
 			const rules = content.characters[id];
 			const profile = rules.profile;
-			const branches = voices[id.replace(/^xxtp_/, "")];
-			const voiceList = Object.entries(branches)
-				.flatMap(([branch, texts]) =>
-					texts.map((text, i) => {
-						const skill = skills[`xxtp_${branch.split("_")[0]}`]?.name ?? branch.split("_")[0];
-						const label = branch === "die" ? "阵亡" : `${skill} · ${branch}`;
-						const path = `./audio/${branch === "die" ? "die" : "skill"}/${id}_${branch}_${String(i + 1).padStart(2, "0")}.mp3`;
-						return `<div class="voice"><span class="voice-label">${escape(label)}</span><p>${escape(text)}</p><audio controls preload="none" src="${escape(path)}" aria-label="${escape(`${name} ${label} ${i + 1}：${text}`)}"></audio></div>`;
-					})
-				)
+			const records = voices[id.replace(/^xxtp_/, "")];
+			const voiceList = records
+				.map(record => {
+					const text = record.segments.map(segment => `${record.segments.length > 1 ? `${segment.name}：` : ""}${segment.text}`).join(" / ");
+					const label = `${record.label}${record.reserve && !record.label.includes("备用") ? "（备用）" : ""}`;
+					return `<div class="voice" data-voice-id="${escape(record.id)}"><span class="voice-label">${escape(label)}</span><p>${escape(text)}</p><audio controls preload="none" src="${escape(`./${record.file}`)}" aria-label="${escape(`${name} ${label}：${text}`)}"></audio></div>`;
+				})
 				.join("");
 			const extra = id === "xxtp_guanyu" ? ["xxtp_mashu", "xxtp_wusheng"] : id === "xxtp_yuanshu" ? ["xxtp_benghuai"] : id === "xxtp_lijue_guosi" ? ["xxtp_luanwu"] : [];
 			const skillText = ids => ids.map(skillId => `<section class="skill"><h4>${escape(skills[skillId].name)}</h4><p>${escape(skills[skillId].description)}</p></section>`).join("");
@@ -95,7 +92,7 @@ try {
 			${detail("规则集 · 结算细则", rules.rules.map(rule => `<p>${escape(rule)}</p>`).join("") + renderRules(rules.fullRules))}
 			${detail("FAQ · 常见裁定", rules.faq.map(([q, a]) => `<h4>${escape(q)}</h4><p>${escape(a)}</p>`).join(""))}
 			${detail("玩法推荐与整体评价", `<h4>玩法推荐</h4><ul class="tip-list">${renderTips(profile.tips)}</ul><h4>整体评价</h4><p>${escape(profile.review)}</p>`)}
-			${detail(`语音试听 · ${Object.values(branches).flat().length} 条`, voiceList)}
+			${detail(`语音试听 · ${records.length} 条`, voiceList)}
 			</div></article>`;
 		})
 		.join("");

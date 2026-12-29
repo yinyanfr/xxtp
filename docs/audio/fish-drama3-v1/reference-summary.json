@@ -1,0 +1,52 @@
+{
+  "new": {
+    "count": 98,
+    "valid_lufs_count": 98,
+    "excluded_from_lufs_statistics": [],
+    "median_lufs": -13.79,
+    "quartiles_lufs": [
+      -15.605,
+      -13.79,
+      -12.47
+    ],
+    "range_lufs": [
+      -20.51,
+      -6.56
+    ],
+    "max_dbtp": -0.38
+  },
+  "old": {
+    "count": 91,
+    "valid_lufs_count": 91,
+    "excluded_from_lufs_statistics": [],
+    "median_lufs": -17.46,
+    "quartiles_lufs": [
+      -17.56,
+      -17.46,
+      -17.44
+    ],
+    "range_lufs": [
+      -19.03,
+      -17.25
+    ],
+    "max_dbtp": -0.32
+  },
+  "official": {
+    "count": 31,
+    "valid_lufs_count": 30,
+    "excluded_from_lufs_statistics": [
+      "skill/xiaoji1.mp3"
+    ],
+    "median_lufs": -16.435,
+    "quartiles_lufs": [
+      -18.025,
+      -16.435,
+      -12.8725
+    ],
+    "range_lufs": [
+      -22.97,
+      -7.37
+    ],
+    "max_dbtp": 0.86
+  }
+}

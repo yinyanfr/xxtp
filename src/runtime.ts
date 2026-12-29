@@ -54,7 +54,7 @@ export const runtimeSkills: Record<string, any> = {
 		lidianMemories: new WeakMap<Player, BottomMemory>(),
 		reconnectSnapshots: {} as Record<string, PublicPlayerState>,
 		reconnectDefinitions: [] as string[],
-		publicStorageKeys: new Set(["xxtp_grain_count", "xxtp_qianxi_mark", "xxtp_qianxi_block", "xxtp_luanwu_registry", "xxtp_deferred_pending", "xxtp_deferred_resolved", "xxtp_tianxiang_recipient_id", "xxtp_tianxiang_history", "xxtp_tianxiang_pending", "xxtp_piaoling_choice"]),
+		publicStorageKeys: new Set(["xxtp_grain_count", "xxtp_qianxi_mark", "xxtp_qianxi_block", "xxtp_luanwu_registry", "xxtp_deferred_pending", "xxtp_deferred_resolved", "xxtp_tianxiang_recipient_id", "xxtp_tianxiang_history", "xxtp_tianxiang_pending", "xxtp_piaoling_choice", "xxtp_voice_awakened"]),
 
 		grainCards(player: Player): Card[] {
 			return lib.skill.xxtp_rules.grain.get(player) ?? [];
@@ -586,10 +586,14 @@ export const runtimeSkills: Record<string, any> = {
 				self.capturePublicState();
 				for (const target of [...recipients].sortBySeat(trigger.player)) {
 					if (target.isIn()) {
+						for (const owner of lib.skill.xxtp_voice_cards.tianxiangSources.get(trigger) ?? []) {
+							lib.skill.xxtp_voice_cards.playVoice(owner, "xiaoqiao", "tianxiang_after", trigger);
+						}
 						await target.loseHp(1);
 					}
 				}
 			}
+			lib.skill.xxtp_voice_cards.tianxiangSources.delete(trigger);
 			const pending = [...game.players, ...game.dead].flatMap(target => (target.storage.xxtp_deferred_pending ?? []).filter(entry => entry.phase === turn).map(entry => ({ ...entry, target })));
 			for (const entry of pending) {
 				entry.target.storage.xxtp_deferred_pending = entry.target.storage.xxtp_deferred_pending.filter(current => current.id !== entry.id);
@@ -666,7 +670,11 @@ export const runtimeSkills: Record<string, any> = {
 				self.recoveries.splice(self.recoveries.indexOf(entry), 1);
 				const cards = entry.cards.filter(card => trigger.cards.includes(card) && get.position(card) === "d");
 				if (entry.owner.isIn() && cards.length) {
-					await entry.owner.gain({ cards, animate: "gain2" });
+					const gaining = entry.owner.gain({ cards, animate: "gain2" });
+					await gaining;
+					if (entry.owner.getHistory("gain").includes(gaining) && gaining.getg(entry.owner).length) {
+						lib.skill.xxtp_voice_cards.playVoice(entry.owner, "madai", "qianxi_mismatch", related);
+					}
 				}
 			}
 		},
