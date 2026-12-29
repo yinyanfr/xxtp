@@ -58,15 +58,39 @@ export const voiceSkills: Record<string, any> = {
 			}
 			return !event.targets?.length || !event.targets.every(target => game.checkMod(event.card, player, target, false, "cardUsableTarget", skills));
 		},
-		trigger: { player: ["useCard", "respond"] },
+		trigger: { player: ["useCard", "respond", "dieBegin"] },
 		forced: true,
 		silent: true,
 		popup: false,
 		firstDo: true,
-		filter: event => ["sha", "jiu"].includes(event.card?.name),
+		forceDie: true,
+		filter(event, player) {
+			if (event.name === "die") {
+				const main = player.name1 || player.name;
+				return ["xxtp_guanyu", "xxtp_yuanshu"].includes(main) && !event.noDieAudio;
+			}
+			return ["sha", "jiu"].includes(event.card?.name);
+		},
 		async content(event, trigger, player) {
 			const owner = trigger.player;
 			const self = lib.skill.xxtp_voice_cards;
+			if (trigger.name === "die") {
+				trigger.noDieAudio = true;
+				trigger.xxtp_voice_die = true;
+				// die 触发晚于胜负判定；在死亡内容已确认死亡后的分段入口同步播放，不能再排入子事件队列。
+				trigger.pushHandler("onDie", (death, { state }) => {
+					if (state !== "begin" || !death.xxtp_voice_die || !death.player.isDead()) {
+						return;
+					}
+					death.xxtp_voice_die = false;
+					const owner = death.player;
+					const character = (owner.name1 || owner.name).replace(/^xxtp_/, "");
+					const skill = character === "guanyu" ? "xxtp_danxin" : "xxtp_chengdi";
+					const awakened = owner.getStorage("xxtp_voice_awakened").includes(skill) || owner.awakenedSkills.includes(skill);
+					lib.skill.xxtp_voice_cards.playVoice(owner, character, "die", death, `xxtp_${character}_die_${awakened ? "02" : "01"}`);
+				});
+				return;
+			}
 			const phase = trigger.getParent("phaseUse", true);
 			const ownPhase = trigger.name === "useCard" && phase?.player === owner;
 			const prior = ownPhase ? owner.getHistory("useCard", used => used !== trigger && used.card.name === "sha" && used.getParent("phaseUse", true) === phase) : [];
