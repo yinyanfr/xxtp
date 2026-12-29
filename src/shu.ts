@@ -83,8 +83,9 @@ export const shuSkills: Record<string, any> = {
 				}
 			},
 		},
-		trigger: { player: ["shaMiss", "eventNeutralized"] },
-		filter: event => event.card?.name === "sha",
+		// shaMiss 之后贯石斧仍可恢复命中；只在最终未命中且真实闪已满足数量要求时登记。
+		trigger: { player: "shaUnhirt" },
+		filter: event => event.card?.name === "sha" && event.result?.bool === false && event.shanRequired === 0 && event.responded?.bool === true && event.responded.result === "shaned" && event.responded.card?.name === "shan",
 		forced: true,
 		popup: false,
 		async content(event, trigger, player) {
