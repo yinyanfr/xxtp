@@ -72,14 +72,14 @@ export const runtimeSkills: Record<string, any> = {
 			target.unmarkSkill("xxtp_qianxi_mark");
 			lib.skill.xxtp_rules.capturePublicState();
 		},
-		/** 对应技能失去或人物死亡时，由规则清理移出游戏的实体牌。 */
-		clearAmbushes(owner: Player): void {
+		/** 失技仅清理本人放置的牌；死亡时还须清理附在本人身上的他人伏牌。 */
+		clearAmbushes(owner: Player, includeTarget = false): void {
 			if (game.online) {
 				return;
 			}
 			const self = lib.skill.xxtp_rules;
 			for (const [target, entry] of self.ambushes) {
-				if (entry.owner === owner || target === owner) {
+				if (entry.owner === owner || (includeTarget && target === owner)) {
 					self.ambushes.delete(target);
 					self.unmarkAmbush(target);
 					game.cardsDiscard([entry.card]);
@@ -568,7 +568,7 @@ export const runtimeSkills: Record<string, any> = {
 		async content(event, trigger, player) {
 			const self = lib.skill.xxtp_rules;
 			if (trigger.name === "die") {
-				self.clearAmbushes(trigger.player);
+				self.clearAmbushes(trigger.player, true);
 				self.clearGrain(trigger.player);
 				return;
 			}

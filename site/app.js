@@ -132,7 +132,16 @@ try {
 		true
 	);
 	filter();
-	if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+	if (location.hash) {
+		let targetId;
+		try {
+			targetId = decodeURIComponent(location.hash.slice(1));
+		} catch (error) {
+			// 非法锚点只影响定位，不能让已加载的图鉴变成加载失败。
+			if (!(error instanceof URIError)) throw error;
+		}
+		if (targetId) document.getElementById(targetId)?.scrollIntoView();
+	}
 } catch (error) {
 	document.querySelector("#characters").textContent = "图鉴加载失败，请刷新重试，或前往 GitHub 查看原始资料。";
 	console.error(error);
