@@ -15,9 +15,9 @@
 			"id": "xxtp_xiahoudun",
 			"source": "xiahou_dun.webp",
 			"avatar": "xiahou_dun.webp",
-			"crop": { "x": 92, "y": 120, "width": 840 },
-			"position": "center 26%",
-			"reason": "保留独目、披风与援手动作，减少外围战场及下半身。"
+			"crop": { "x": 0, "y": 0, "width": 1024 },
+			"position": "center top",
+			"reason": "旧裁剪从 y=120 起切去了发髻顶部并在座位 cover 缩放时再次截顶；改为保留完整原画主体与发髻、盾牌范围内全部可用画面，顶部对齐。"
 		},
 		{
 			"id": "xxtp_xuchu",
@@ -87,9 +87,9 @@
 			"id": "xxtp_yuanshu",
 			"source": "yuanshu.webp",
 			"avatar": "yuanshu.webp",
-			"crop": { "x": 180, "y": 110, "width": 700 },
-			"position": "center 24%",
-			"reason": "放大冕服、面部与玉玺，减少王座下方及两侧环境。"
+			"crop": { "x": 0, "y": 0, "width": 1024 },
+			"position": "center top",
+			"reason": "旧裁剪从 y=110 起切去冕冠顶部和垂珠；改为保留完整原画中的冕冠、面部、玉玺与上半身，顶部对齐避免二次裁切。"
 		},
 		{
 			"id": "xxtp_lijue_guosi",

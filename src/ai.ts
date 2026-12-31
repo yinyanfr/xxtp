@@ -393,6 +393,9 @@ export const skillAI = {
 	lidianFriend(player: Player, target: Player): boolean {
 		return lib.skill.xxtp_rules.xxtpAI.lidianRelation(player, target) >= 0.2;
 	},
+	lidianCanGiveBottom(player: Player, target: Player): boolean {
+		return !!player && !!target && player !== target && player.isIn() && target.isIn() && !lib.skill.xxtp_rules.xxtpAI.lidianEnemy(player, target) && lib.skill.xxtp_rules.xxtpAI.lidianFriend(player, target);
+	},
 	/** 只接受本人的牌或合法观看的牌；对收牌者只查询公开状态和转换能力。 */
 	lidianCardValue(card: Card, target: Player): number {
 		let value = lib.skill.xxtp_rules.xxtpAI.cardCost(card, target) / 5;
@@ -496,8 +499,8 @@ export const skillAI = {
 		const give = Math.max(lib.skill.xxtp_rules.xxtpAI.unknownWangxiGiveScore(player, target), ...transfer);
 		const share = lib.skill.xxtp_rules.xxtpAI.drawValue(player, player, 2) + give;
 		let bottomValue = lib.skill.xxtp_rules.xxtpAI.lidianBottomValue(player, target, bottom);
-		// 明确敌方禁止单向补二；身份未明时也不以未知为理由默认援助。
-		if (!lib.skill.xxtp_rules.xxtpAI.lidianEnemy(player, target) && lib.skill.xxtp_rules.xxtpAI.lidianFriend(player, target)) {
+		// 明确敌方硬性排除单向补二；身份未明也不因未知默认援助。
+		if (lib.skill.xxtp_rules.xxtpAI.lidianCanGiveBottom(player, target)) {
 			if (!active && bottom.length && lib.skill.xxtp_rules.xunxunReady(get.event(), player)) {
 				const reserved = Math.max(0, ...game.filterPlayer(current => current !== player).map(current => lib.skill.xxtp_rules.xxtpAI.lidianBottomValue(player, current, bottom)));
 				// 当前给牌若不如保留给结束阶段的受益人，计入有界机会成本，不禁止原伤害分支。
@@ -509,19 +512,26 @@ export const skillAI = {
 		return [share, bottomValue, 0];
 	},
 	wangxiPlan(player: Player, target: Player, active = false, bottom = lib.skill.xxtp_rules.lidianBottom(player)): { control: string; value: number } {
-		const scores = lib.skill.xxtp_rules.xxtpAI.wangxiScores(player, target, bottom, active);
-		let control = lib.skill.xxtp_rules.xxtpAI.WANGXI_CANCEL;
-		let value = 0;
-		for (const [index, action] of [lib.skill.xxtp_rules.xxtpAI.WANGXI_ACTIVE_BRANCH, lib.skill.xxtp_rules.xxtpAI.WANGXI_BOTTOM_BRANCH].entries()) {
-			if (Number.isFinite(scores[index]) && scores[index] > value) {
-				value = scores[index];
-				control = action;
+		const self = lib.skill.xxtp_rules.xxtpAI;
+		if (!player || !target || player === target || !player.isIn() || !target.isIn()) {
+			return { control: self.WANGXI_CANCEL, value: 0 };
+		}
+		const scores = self.wangxiScores(player, target, bottom, active);
+		const candidates = [{ control: self.WANGXI_ACTIVE_BRANCH, score: scores[0] }];
+		// 第二层过滤：即使评分 helper 以后被改动，已判敌方或未判友方也不能进入候选。
+		if (self.lidianCanGiveBottom(player, target)) {
+			candidates.push({ control: self.WANGXI_BOTTOM_BRANCH, score: scores[1] });
+		}
+		let best = { control: self.WANGXI_CANCEL, value: 0 };
+		for (const candidate of candidates) {
+			if (!Number.isFinite(candidate.score) || candidate.score <= self.WANGXI_EPSILON) {
+				continue;
+			}
+			if (candidate.score > best.value) {
+				best = { control: candidate.control, value: candidate.score };
 			}
 		}
-		if (value <= lib.skill.xxtp_rules.xxtpAI.WANGXI_EPSILON) {
-			return { control: lib.skill.xxtp_rules.xxtpAI.WANGXI_CANCEL, value: 0 };
-		}
-		return { control, value };
+		return best;
 	},
 	wangxiChoice(player: Player, target: Player, active = false): string {
 		return lib.skill.xxtp_rules.xxtpAI.wangxiPlan(player, target, active).control;
@@ -538,9 +548,12 @@ export const skillAI = {
 		let value = Math.max(0, lib.skill.xxtp_rules.xxtpAI.xunxunReselectValue(player));
 		let control = value > lib.skill.xxtp_rules.xxtpAI.WANGXI_EPSILON ? "重新选牌" : "cancel2";
 		for (const target of game.filterPlayer(current => current !== player)) {
-			const candidate = lib.skill.xxtp_rules.xxtpAI.wangxiPlan(player, target, true).value;
-			if (candidate > value + lib.skill.xxtp_rules.xxtpAI.WANGXI_EPSILON) {
-				value = candidate;
+			const plan = lib.skill.xxtp_rules.xxtpAI.wangxiPlan(player, target, true);
+			if (plan.control === lib.skill.xxtp_rules.xxtpAI.WANGXI_CANCEL) {
+				continue;
+			}
+			if (plan.value > value + lib.skill.xxtp_rules.xxtpAI.WANGXI_EPSILON) {
+				value = plan.value;
 				control = "主动忘隙";
 			}
 		}
@@ -594,8 +607,28 @@ export const skillAI = {
 		return plan;
 	},
 	ganglieChoice(player: Player, source: Player, controls: string[]): string {
-		const scores = controls.map(control => (control === "造成伤害" ? lib.skill.xxtp_rules.xxtpAI.damageActionValue(player, source, player) : control === "弃置牌" ? lib.skill.xxtp_rules.xxtpAI.discardValue(player, source) : 0));
-		return Math.max(...scores) > 0 ? controls[lib.skill.xxtp_rules.xxtpAI.bestIndex(scores)] : "cancel2";
+		if (!player || !source || !source.isIn()) {
+			return "cancel2";
+		}
+		// 公开关系接近中立并不等于友军：隐藏身份的默认先验常略偏正，若要求严格正分就会反复放弃刚烈。
+		// 只有关系已达到明确友方才保留放弃；明确敌方、未知或轻度倾向者均至少选择一个合法效果。
+		const relation = lib.skill.xxtp_rules.xxtpAI.relation(player, source);
+		if (player === source || relation >= 0.45) {
+			return "cancel2";
+		}
+		const options = controls.filter(control => control !== "cancel2");
+		if (!options.length) {
+			return "cancel2";
+		}
+		const scores = options.map(control => (control === "造成伤害" ? lib.skill.xxtp_rules.xxtpAI.damageActionValue(player, source, player) : control === "弃置牌" ? lib.skill.xxtp_rules.xxtpAI.discardValue(player, source) : 0));
+		const best = lib.skill.xxtp_rules.xxtpAI.bestIndex(scores);
+		if (Math.max(...scores) > 0) {
+			return options[best];
+		}
+		// 关系略偏正时原评分只是整体为负，仍按伤害/拆牌的绝对规模比较，避免把未明敌人当成友军取消。
+		const magnitudes = scores.map(score => (Number.isFinite(score) ? Math.abs(score) : 0));
+		const fallback = lib.skill.xxtp_rules.xxtpAI.bestIndex(magnitudes);
+		return magnitudes[fallback] > 0 ? options[fallback] : options.includes("造成伤害") ? "造成伤害" : options[0];
 	},
 	giveCardScore(card: Card, player: Player): number {
 		const selected = ui.selected.cards;
@@ -973,12 +1006,43 @@ export const skillAI = {
 	duanxieValue(player: Player, linked = game.filterPlayer(target => target.isLinked())): number {
 		return linked.reduce((sum, target) => sum + lib.skill.xxtp_rules.xxtpAI.duanxieTargetValue(player, target), 0);
 	},
-	/** 奋命预测与结束阶段实际发动共用同一收益门槛。 */
+	chenwuSide(player: Player, target: Player): -1 | 0 | 1 {
+		if (target === player) {
+			return 1;
+		}
+		const relation = lib.skill.xxtp_rules.xxtpAI.relation(player, target);
+		return relation < -0.2 ? -1 : relation > 0.2 ? 1 : 0;
+	},
+	/** 只统计当前存活、连环且此刻确实至少有一张可弃牌的双方人数；未知不计入敌方。 */
+	duanxieCounts(player: Player, linked = game.filterPlayer(target => target.isLinked())) {
+		let enemy = 0;
+		let friendly = 0;
+		let unknown = 0;
+		for (const target of linked) {
+			if (!target?.isIn() || !target.countDiscardableCards(player, "he")) {
+				continue;
+			}
+			const side = lib.skill.xxtp_rules.xxtpAI.chenwuSide(player, target);
+			if (side < 0) {
+				enemy++;
+			} else if (side > 0) {
+				friendly++;
+			} else {
+				unknown++;
+			}
+		}
+		return { enemy, friendly, unknown };
+	},
+	duanxieMustUse(player: Player, linked = game.filterPlayer(target => target.isLinked())): boolean {
+		const counts = lib.skill.xxtp_rules.xxtpAI.duanxieCounts(player, linked);
+		return counts.enemy > counts.friendly;
+	},
+	/** 非强制局面沿用净收益门槛；强制人数差在调用前独立判断。 */
 	duanxieWorthwhile(value: number): boolean {
 		return value > 0.2;
 	},
-	/** 纯集合转换：铁索切换目标，本人未被指定时是 link(true)，而不是再次切换。 */
-	fenmingLinked(player: Player, targets: Player[], linked: Player[]): Player[] {
+	/** 纯集合转换：铁索切换目标；仅奋命在本人未被指定时附带 link(true)，实体牌不附带。 */
+	fenmingLinked(player: Player, targets: Player[], linked: Player[], selfLink = true): Player[] {
 		const after = new Set(linked);
 		for (const target of targets) {
 			if (after.has(target)) {
@@ -987,10 +1051,38 @@ export const skillAI = {
 				after.add(target);
 			}
 		}
-		if (!targets.includes(player)) {
+		if (selfLink && !targets.includes(player)) {
 			after.add(player);
 		}
 		return [...after];
+	},
+	fenmingSideCounts(player: Player, linked: Player[]) {
+		let enemy = 0;
+		let friendly = 0;
+		for (const target of linked) {
+			if (!target?.isIn()) {
+				continue;
+			}
+			const side = lib.skill.xxtp_rules.xxtpAI.chenwuSide(player, target);
+			if (side < 0) {
+				enemy++;
+			} else if (side > 0) {
+				friendly++;
+			}
+		}
+		return { enemy, friendly };
+	},
+	/** 新补丁的可用目标：增加未连环敌人，或在保留敌方连环时解除己方不利连环。 */
+	fenmingUseful(player: Player, before: Player[], after: Player[]): boolean {
+		const previous = lib.skill.xxtp_rules.xxtpAI.fenmingSideCounts(player, before);
+		const next = lib.skill.xxtp_rules.xxtpAI.fenmingSideCounts(player, after);
+		const enemyGain = next.enemy - previous.enemy;
+		const friendlyGain = next.friendly - previous.friendly;
+		if (enemyGain > 0 && friendlyGain <= enemyGain) {
+			return true;
+		}
+		// 已有敌方连环值得兑现时，解除自己或友方连环才是改善断绁战线；空场自解不满足强制条件。
+		return next.enemy > 0 && next.enemy >= previous.enemy && friendlyGain < 0;
 	},
 	/** 仅估算本人可执行的属性攻击及公开的低权重传导暴露，不窥探对手属性牌。 */
 	fenmingTactics(player: Player, linked: Player[]): number {
@@ -1028,10 +1120,11 @@ export const skillAI = {
 		return { linked, discard, tactics, risk, value: resource + tactics - risk };
 	},
 	fenmingValue(player: Player): number {
-		return lib.skill.xxtp_rules.xxtpAI.fenmingPlan(player).score;
+		const plan = lib.skill.xxtp_rules.xxtpAI.fenmingPlan(player);
+		return plan.targets.length ? Math.max(0.2, plan.score) : 0;
 	},
-	/** 比较完整连环局面与不发动基线；诊断回调仅供本地 QA，正常对局不输出日志。 */
-	fenmingPlan(player: Player, diagnose?: (baseline: FenmingDiagnostic, candidates: FenmingDiagnostic[], chosen: string[]) => void): { targets: Player[]; score: number } {
+	/** 比较完整连环局面与不发动基线；selfLink 仅对应奋命附带自身连环，实体铁索单独传 false。 */
+	fenmingPlan(player: Player, diagnose?: (baseline: FenmingDiagnostic, candidates: FenmingDiagnostic[], chosen: string[]) => void, selfLink = true): { targets: Player[]; score: number } {
 		const card = { name: "tiesuo", isCard: true };
 		const info = get.info(card);
 		if (!player || !info || !player.isIn() || !player.hasUseTarget(card)) {
@@ -1045,18 +1138,27 @@ export const skillAI = {
 			player,
 			game.filterPlayer(target => target.isLinked())
 		);
+		const baselineCounts = lib.skill.xxtp_rules.xxtpAI.fenmingSideCounts(player, baseline.linked);
 		const rows: FenmingDiagnostic[] = [];
 		const describe = (targets: Player[], evaluation: FenmingEvaluation, score: number): FenmingDiagnostic => ({ targets: targets.map(target => target.playerid ?? ""), linked: evaluation.linked.map(target => target.playerid ?? ""), discard: evaluation.discard, tactics: evaluation.tactics, risk: evaluation.risk, score });
 		let best = { targets: [] as Player[], score: 0 };
+		let bestRank = -Infinity;
 		const visit = (start: number, targets: Player[]) => {
 			if (targets.length >= Math.max(1, range[0]) && (range[1] >= 0 || targets.length === legal.length)) {
-				const evaluation = lib.skill.xxtp_rules.xxtpAI.fenmingEvaluation(player, lib.skill.xxtp_rules.xxtpAI.fenmingLinked(player, targets, baseline.linked));
+				const linked = lib.skill.xxtp_rules.xxtpAI.fenmingLinked(player, targets, baseline.linked, selfLink);
+				const evaluation = lib.skill.xxtp_rules.xxtpAI.fenmingEvaluation(player, linked);
 				const score = evaluation.value - baseline.value - 0.12;
+				const counts = lib.skill.xxtp_rules.xxtpAI.fenmingSideCounts(player, linked);
+				const enemyGain = counts.enemy - baselineCounts.enemy;
+				const friendlyGain = counts.friendly - baselineCounts.friendly;
+				const useful = lib.skill.xxtp_rules.xxtpAI.fenmingUseful(player, baseline.linked, linked);
+				const rank = score + enemyGain * 0.45 - Math.max(0, friendlyGain) * 0.15;
 				if (diagnose) {
 					rows.push(describe(targets, evaluation, score));
 				}
-				if (score > best.score + 0.001 || (score > 0 && Math.abs(score - best.score) <= 0.001 && targets.length < best.targets.length)) {
-					best = { targets: targets.slice(), score };
+				if (useful && (rank > bestRank + 0.001 || (Math.abs(rank - bestRank) <= 0.001 && targets.length < best.targets.length))) {
+					bestRank = rank;
+					best = { targets: targets.slice(), score: rank };
 				}
 			}
 			if (targets.length >= (range[1] < 0 ? legal.length : range[1])) {
@@ -1074,14 +1176,13 @@ export const skillAI = {
 		);
 		return best;
 	},
-	/** 无明确属性攻击时让常规出牌先行，但仍高于结束出牌的零优先级。 */
+	/** 实体铁索不附带奋命的自身连环，按实际目标翻转独立规划。 */
+	tiesuoPlan(player: Player): { targets: Player[]; score: number } {
+		return lib.skill.xxtp_rules.xxtpAI.fenmingPlan(player, undefined, false);
+	},
+	/** 有可用织链／解链目标即优先使用，不再因无属性伤害或自身风险跳过。 */
 	fenmingOrder(player: Player): number {
-		const plan = lib.skill.xxtp_rules.xxtpAI.fenmingPlan(player);
-		if (!plan.targets.length) {
-			return 0;
-		}
-		const before = game.filterPlayer(target => target.isLinked());
-		return lib.skill.xxtp_rules.xxtpAI.fenmingTactics(player, lib.skill.xxtp_rules.xxtpAI.fenmingLinked(player, plan.targets, before)) - lib.skill.xxtp_rules.xxtpAI.fenmingTactics(player, before) > 0.3 ? 7.4 : 0.8;
+		return lib.skill.xxtp_rules.xxtpAI.fenmingPlan(player).targets.length ? 8.6 : 0;
 	},
 	shizhanValue(player: Player, target: Player): number {
 		const own = lib.skill.xxtp_rules.xxtpAI.shaCount(player, player);
@@ -1260,7 +1361,28 @@ export const skillAI = {
 			xxtp_yinghun: { maixie: true, threaten: (player: Player, target: Player) => 1 + target.getDamagedHp() * 0.3 },
 			xxtp_tianxiang: { threaten: 0.8 },
 			xxtp_piaoling: { combo: "xxtp_tianxiang" },
-			xxtp_fenming: { order: (item: unknown, player: Player) => lib.skill.xxtp_rules.xxtpAI.fenmingOrder(player), result: { player: (player: Player) => lib.skill.xxtp_rules.xxtpAI.fenmingValue(player) } },
+			xxtp_fenming: {
+				order: (item: unknown, player: Player) => lib.skill.xxtp_rules.xxtpAI.fenmingOrder(player),
+				result: { player: (player: Player) => lib.skill.xxtp_rules.xxtpAI.fenmingValue(player) },
+				effect: {
+					player(card: Card, player: Player, target: Player) {
+						if (card?.name !== "tiesuo" || !target || !player?.hasSkill?.("xxtp_fenming")) {
+							return;
+						}
+						const plan = lib.skill.xxtp_rules.xxtpAI.tiesuoPlan(player);
+						if (!plan.targets.length) {
+							return;
+						}
+						// 非计划目标直接回到零分，不借宿主对真实身份的隐藏态度延长第二目标；
+						// 计划内目标把发动者收益设为固定正分并清空目标收益，最终只乘发动者自身态度，
+						// 避免公开关系与宿主对目标的态度方向相反时把已计划目标压成负分。
+						if (!plan.targets.includes(target)) {
+							return "zeroplayertarget";
+						}
+						return [0, 100, 0, 0];
+					},
+				},
+			},
 			xxtp_duanxie: { threaten: 1.2 },
 			xxtp_yaowu: {
 				threaten: (player: Player, target: Player) => (target.hp > 3 ? 1.5 : 0.8),
@@ -1315,5 +1437,7 @@ export const skillAI = {
 		skills.xxtp_shijiu.check = (card: Card) => 6 - lib.skill.xxtp_rules.xxtpAI.cardCost(card, get.player());
 		skills.xxtp_yijue.mod.aiOrder = (player: Player, card: Card, order: number) => (card.name === "sha" ? order - lib.skill.xxtp_rules.xxtpAI.awakeningCost(card, player) : undefined);
 		skills.xxtp_paoxiao.mod.aiValue = (player: Player, card: Card, value: number) => (player.hasSkill("jiu") && get.position(card) === "h" ? Math.max(value, lib.skill.xxtp_rules.xxtpAI.cardCost(card, player)) : undefined);
+		// 实体铁索也使用陈董的战线计划（不含奋命的自身连环），避免通用估值在目标无属性联动时让 AI 重铸或保留。
+		skills.xxtp_fenming.mod = { ...(skills.xxtp_fenming.mod ?? {}), aiOrder: (player: Player, card: Card, order: number) => (card?.name === "tiesuo" && player?.hasSkill?.("xxtp_fenming") && (typeof player.isPhaseUsing === "function" ? player.isPhaseUsing() : _status.currentPhase === player) && lib.skill.xxtp_rules.xxtpAI.tiesuoPlan(player).targets.length ? Math.max(order, 8.8) : order) };
 	},
 };
